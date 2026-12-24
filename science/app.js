@@ -1,0 +1,39 @@
+const $=i=>document.getElementById(i),s=$('s'),V=a=>new THREE.Vector3(...a.split(',').map(Number));
+const col={R:0xdc2626,r:0xf87171,o:0xea8a3a,y:0xfacc15,g:0x22a55a,B:0x2563eb,c:0x67c7e8,v:0x8b5cf6,m:0xe879a9,w:0xb8c2d1,k:0x39404d};
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));s.appendChild(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,.1,100);S.add(new THREE.AmbientLight(0xffffff,.65));
+const L=new THREE.DirectionalLight(0xffffff,.7);L.position.set(3,5,8);S.add(L);
+let G,parts=[],flows=[],cur=0,run=true,t=0,rx=.15,ry=0,down=null;
+const size=()=>{const w=s.clientWidth;R.setSize(w,380);C.aspect=w/380;C.position.z=Math.max(11,10.5/C.aspect);C.updateProjectionMatrix()};
+function mesh(geo,c,op){return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,side:2,transparent:op<1,opacity:op,depthWrite:op==1}))}
+function make(type,z,c){const[a,b=a,d=a]=z,o=c=='c'||c=='w'?.4:c=='m'||c=='v'?.7:1,k=col[c];let m;
+if(type=='s'){m=mesh(new THREE.SphereGeometry(1,32,20),k,o);m.scale.set(a,b,d)}
+else if(type=='b')m=mesh(new THREE.BoxGeometry(a,b,d),k,o);
+else if(type=='c'||type=='x'){m=mesh(new THREE.CylinderGeometry(a,a,b,32),k,o);if(type=='x')m.rotation.z=Math.PI/2}
+else if(type=='n')m=mesh(new THREE.ConeGeometry(a,b,type=='n'&&a>1?6:24),k,o);
+else if(type=='t'||type=='a')m=mesh(new THREE.TorusGeometry(a,b,12,64,type=='a'?Math.PI:Math.PI*2),k,o);
+else{m=new THREE.Group();for(let i=0;i<40;i++){const y=(i/39-.5)*b,q=y*2.8,p=[0,Math.PI].map(f=>new THREE.Vector3(a*Math.cos(q+f),y,a*Math.sin(q+f)));
+p.forEach(v=>{const e=mesh(new THREE.SphereGeometry(.12,8,8),k,1);e.position.copy(v);m.add(e)});
+if(i%3==0)m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:col.g})))}}
+return m}
+function show(i){cur=(i+M.length)%M.length;const[,,ps,fl,note]=M[cur];if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
+G=new THREE.Group();S.add(G);s.querySelectorAll('span').forEach(e=>e.remove());$('l').innerHTML='';ry=0;rx=.15;
+parts=ps.map((p,n)=>{const[name,type,pos,z,c,an]=p.split('|'),m=make(type,z.split(',').map(Number),c);m.position.copy(V(pos));G.add(m);
+const tag=document.createElement('span');tag.textContent=n+1;s.appendChild(tag);const li=document.createElement('li');li.textContent=name;$('l').appendChild(li);
+const size0=z.split(',').map(Number),at=V(pos);if(type=='t'||type=='a')at.y+=size0[0];
+li.onclick=()=>parts.forEach(q=>{const on=q.li===li;q.li.classList.toggle('on',on);q.m.traverse(o=>o.material&&o.material.emissive&&o.material.emissive.set(on?0x555500:0))});
+return{m,tag,li,at,an,base:m.scale.clone()}});
+flows=fl.map(f=>{const path=new THREE.CurvePath(),v=f.split(' ').map(V);v.slice(1).forEach((b,j)=>path.add(new THREE.LineCurve3(v[j],b)));
+G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:0xd97706})));
+return{path,dots:[0,1,2,3,4].map(()=>{const d=mesh(new THREE.SphereGeometry(.11,10,10),0xf59e0b,1);G.add(d);return d})}});
+$('n').textContent=note;$('q').value=cur;history.replaceState(null,'','#'+cur)}
+let group;M.forEach((m,i)=>{if(!group||group.label!=m[0]){group=document.createElement('optgroup');group.label=m[0];$('q').appendChild(group)}group.appendChild(new Option(m[1],i))});
+$('q').onchange=e=>show(+e.target.value);$('pv').onclick=()=>show(cur-1);$('nx').onclick=()=>show(cur+1);
+$('pl').onclick=()=>{run=!run;$('pl').textContent=run?'থামান':'চালান'};
+s.onpointerdown=e=>down=[e.clientX,e.clientY];onpointerup=onpointercancel=()=>down=null;
+onpointermove=e=>{if(down){ry+=(e.clientX-down[0])*.01;rx+=(e.clientY-down[1])*.005;down=[e.clientX,e.clientY]}};
+onresize=size;size();show(+location.hash.slice(1)||0);
+(function f(){requestAnimationFrame(f);if(run)t+=.016;G.rotation.set(rx,ry+Math.sin(t*.4)*.3,0);
+parts.forEach(p=>{if(run&&p.an=='p')p.m.scale.copy(p.base).multiplyScalar(1+.08*Math.sin(t*5));if(run&&p.an=='r'){if(p.m.isGroup||p.m.geometry.type=='TorusGeometry')p.m.rotation.y+=.03;else p.m.rotation.z-=.02}});
+flows.forEach(q=>q.dots.forEach((d,i)=>d.position.copy(q.path.getPointAt((t*.15+i/5)%1))));
+G.updateMatrixWorld();parts.forEach(p=>{const v=p.at.clone().applyMatrix4(G.matrixWorld).project(C);p.tag.style.left=(v.x+1)*s.clientWidth/2+'px';p.tag.style.top=(1-v.y)*190+'px'});R.render(S,C)})();
