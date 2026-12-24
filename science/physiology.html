@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physiology 3D</title>
+<meta name="claude:search" content="An animated 3D-style anatomy and physiology study page in Bangla. Rotate models of the cell, tissues, organs, diffusion, osmosis, hormones and more, tap labels for explanations, and take a short quiz.">
+<style>
+:root{--bg:#f3f5fa;--fg:#172033;--card:#fff;--line:#d5dbe8;--ac:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1422;--fg:#e8edf7;--card:#182033;--line:#2c3750;--ac:#60a5fa}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}h1{font-size:22px;margin:4px 0}h2{font-size:18px;margin:18px 0 6px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.row button{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+canvas{width:100%;height:430px;display:block;touch-action:pan-y;background:radial-gradient(circle,#24324f,#0a0f1c);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+input[type=range]{width:100%}
+#cv{height:380px;background:var(--card);margin:8px 0}select{width:100%;font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{border-radius:8px}ol{padding:0;list-style-position:inside}li{padding:4px 8px;border-radius:6px;cursor:pointer}li.on{background:#1d4ed8;color:#fff}
+</style></head><body><main><a href="index.html" style="color:var(--ac)">← বিজ্ঞান ল্যাব</a>
+<h2>🫀 Physiology</h2><p>আঙুল দিয়ে পাশে টেনে ঘোরান। নাম চাপলে ব্যাখ্যা আসবে।</p><select id="tabs" aria-label="মডেল"></select>
+<canvas id="cv" aria-label="3D model"></canvas>
+<button id="pv">← আগের</button> <button id="pause">থামান</button> <button id="nx">পরের →</button>
+<div id="extra"></div>
+<p id="info" aria-live="polite"></p>
+<h2>📊 পরীক্ষার জন্য বিশ্লেষণ</h2>
+<div class="card">⭐ হাতে দাগ দেওয়া: টিস্যু, Osmosis, Diffusion, Hormone, Enzyme, Metabolism। আগে এগুলো পড়ুন। pH-এর পাশে MCQ লেখা আছে।</div>
+<table><tr><th>বিষয়</th><th>Diffusion</th><th>Osmosis</th></tr><tr><td>কী যায়</td><td>Solute</td><td>Solvent</td></tr><tr><td>কোন দিকে</td><td>বেশি → কম ঘনত্ব</td><td>কম → বেশি ঘনত্ব</td></tr><tr><td>পর্দা (স্লাইডে)</td><td>Permeable</td><td>Semi-permeable</td></tr></table>
+<p></p>
+<table><tr><th>বিষয়</th><th>Hormone</th><th>Enzyme</th></tr><tr><td>গ্রন্থি (স্লাইডে)</td><td>Endocrine</td><td>Exocrine</td></tr><tr><td>কাজ</td><td>দূরের কোষ নিয়ন্ত্রণ</td><td>বিক্রিয়া দ্রুত করে, নিজে অপরিবর্তিত</td></tr><tr><td>উদাহরণ</td><td>Insulin, Thyroxine</td><td>Lipase, Salivary amylase</td></tr></table>
+<div class="card">জেনে রাখুন: Saliva নিজে enzyme নয়, এর ভেতরের amylase হলো enzyme। অনেক enzyme কোষের ভেতরেও কাজ করে। Diffusion পর্দা ছাড়াও হয়।</div>
+<div class="card"><b>১১টি সিস্টেম:</b> Circulatory, Digestive, Endocrine, Skin, Lymphatic, Muscular, Nervous, Reproductive, Respiratory, Skeletal, Urinary<br><b>Metabolism:</b> শরীরের সব ভৌত ও রাসায়নিক পরিবর্তন (শক্তি ও পদার্থের)<br><b>Absorption:</b> কোনো পদার্থের কোষে ঢোকা<br><b>Homeostasis:</b> ভেতরের পরিবেশ স্থির রাখা<br><b>Anatomy:</b> গঠন · <b>Physiology:</b> কাজ<br><b>Solution:</b> সমসত্ত্ব মিশ্রণ; Solvent ৫০%-এর বেশি, Solute কম</div>
+<h2>📝 কুইজ</h2><div id="quiz"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const RED='#ef5b5b',BLUE='#4aa3ff',GRN='#4cc38a',YEL='#f5c542',PUR='#a78bfa',PNK='#f48fb1',ORG='#fb923c',GRY='#94a3b8',SKIN='#e8b794';
+let ry=.4,zoom=1,t=0,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,cur=0,items=[],labs=[],hits=[],ph=7,mem=0;
+const S=(x,y,z,r,c,a=1)=>items.push({p:[[x,y,z]],r,c,a});
+const L=(p,q,w,c,a=1)=>items.push({p:[p,q],w,c,a});
+const T=(x,y,z,name,info,c='#fff',dy=0)=>labs.push({p:[x,y,z],name,info,c,dy});
+const rnd=i=>{const v=Math.sin(i*91.7+3.1)*43758.5;return v-Math.floor(v)};
+function shell(R,n,c,a,cx=0,cy=0){for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,q=Math.sqrt(1-y*y),f=i*2.4;S(cx+R*q*Math.cos(f),cy+R*y,R*q*Math.sin(f),4,c,a)}}
+function cloud(n,cx,cy,cz,rx,hy,rz,r,c,sp=0){for(let i=0;i<n;i++){S(cx+(rnd(i+cx)*2-1)*rx+Math.sin(t*1.7+i)*sp,cy+(rnd(i*3+1)*2-1)*hy+Math.cos(t*1.3+i*2)*sp,cz+(rnd(i*7+2)*2-1)*rz,r,c)}}
+function membrane(dash){for(let y=-110;y<=110;y+=22)for(let z=-60;z<=60;z+=24)if(!dash||true)S(0,y,z,dash,YEL,.8)}
+const scenes=[
+['স্তর',"Cell → Tissue → Organ → System। ছোট থেকে বড়।",()=>{const P=[[-130,80],[-50,30],[40,-25],[120,-85]];
+ S(P[0][0],P[0][1],0,22,PNK,.9);S(P[0][0],P[0][1],12,8,PUR);
+ for(let i=0;i<9;i++)S(P[1][0]+(i%3-1)*20,P[1][1]+(Math.floor(i/3)-1)*20,0,11,PNK);
+ S(30,-25,0,30,'#b5523b');S(58,-32,0,22,'#b5523b');
+ L([120,-120,0],[120,-90,0],8,ORG);S(132,-80,0,18,ORG);S(115,-55,0,22,PNK);S(130,-62,8,14,'#b5523b');
+ for(let i=0;i<3;i++){const k=(t*.5+i/3)%1,s=k*3|0,f=k*3-s;S(P[s][0]+(P[s+1][0]-P[s][0])*f,P[s][1]+(P[s+1][1]-P[s][1])*f,30,4,YEL)}
+ ['Cell|কোষ: গঠন ও কাজের একক।','Tissue|একই রকম কোষের দল, নির্দিষ্ট কাজ করে।','Organ|কয়েক রকম টিস্যু মিলে অঙ্গ।','System|কয়েকটি অঙ্গ মিলে জটিল কাজ করে।'].forEach((s,i)=>{const a=s.split('|');T(P[i][0],P[i][1],0,a[0],a[1])})}],
+['Cell',"কোষ হলো জীবের গঠন ও কাজের একক।",()=>{shell(125,230,BLUE,.35);
+ S(0,0,0,45,PUR,.85);S(12,-8,30,14,'#6d28d9');
+ const M=(x,y,z)=>{for(let i=-2;i<=2;i++)S(x+i*9,y+Math.sin(i*2+t*3)*4,z,11,ORG)};M(-70,-50,30);M(55,70,-20);
+ for(let i=0;i<5;i++)L([50,-60+i*9,30],[95,-70+i*11,20],6,YEL);
+ for(let i=0;i<24;i++){const a=i/8*Math.PI,r=56+(i>>3)*9;S(r*Math.cos(a),r*Math.sin(a)*.7,-20,5,GRN)}
+ S(-70,45,20,16,RED);cloud(30,0,0,0,85,85,70,2.5,'#94a3b8',3);
+ T(12,-8,30,'Nucleolus','নিউক্লিয়াসের ভেতরের ছোট গোল অংশ; রাইবোজোম তৈরিতে কাজ করে।');T(0,-40,0,'Nucleus','DNA থাকে; কোষের নিয়ন্ত্রণ কেন্দ্র।',PUR);
+ T(-70,-50,30,'Mitochondria','শ্বসন হয়, ATP (শক্তি) তৈরি হয়।',ORG);T(80,-65,25,'Golgi','প্রোটিন গুছিয়ে প্যাকেট করে পাঠায়।',YEL);
+ T(-72,0,-20,'ER','Endoplasmic reticulum: কোষের ভেতরের পরিবহন পথ।',GRN);T(-70,45,20,'Lysosome','বর্জ্য হজম করে পরিষ্কার করে।',RED);
+ T(40,40,40,'Ribosome','প্রোটিন তৈরি করে।');T(0,125,0,'Cell membrane','কোষকে ঘিরে রাখে, আসা-যাওয়া নিয়ন্ত্রণ করে।',BLUE);T(70,25,30,'Cytoplasm','কোষের ভেতরের জেলির মতো তরল।')}],
+['Tissue',"টিস্যু ৪ রকম।",()=>{for(let i=0;i<12;i++){const x=-125+(i%4)*24,y=-90+(i/4|0)*24;S(x,y,0,13,PNK);S(x,y,11,4,PUR)}
+ const N=[[40,-100],[100,-115],[120,-60],[60,-45],[85,-85]];N.forEach((p,i)=>{S(p[0],p[1],0,9,YEL);N.slice(i+1).forEach(q=>L([p[0],p[1],0],[q[0],q[1],0],2,YEL,.7))});const k=(t*.8)%1;S(40+80*k,-100+40*k,8,6,'#fff');
+ const s=1+.18*Math.sin(t*4);for(let i=0;i<5;i++)L([-80-50*s,40+i*16,0],[-80+50*s,40+i*16,0],11,RED);
+ for(let i=0;i<8;i++)L([30+rnd(i)*110,40+rnd(i+9)*80,0],[30+rnd(i+4)*110,40+rnd(i+2)*80,0],2,GRY);cloud(9,85,80,0,55,40,30,10,BLUE,3);
+ T(-90,-70,0,'Epithelial','ঢেকে রাখে ও রক্ষা করে। যেমন: epidermis, GI tract-এর আস্তরণ।',PNK);T(85,-85,0,'Nervous','তথ্য পাঠায় ও গ্রহণ করে। যেমন: brain, spinal cord।',YEL);
+ T(-80,70,0,'Muscle','সংকুচিত হয়ে নড়াচড়া ঘটায়। যেমন: smooth ও skeletal muscle।',RED);T(85,80,0,'Connective','জোড়া লাগায় ও সাপোর্ট দেয়। যেমন: blood, bone।',BLUE)}],
+['অঙ্গ',"অঙ্গগুলো শরীরের কোথায় থাকে।",()=>{const B=(a,b,w)=>L(a,b,w,SKIN,.3);S(0,-150,0,32,SKIN,.35);B([0,-118,0],[0,-100,0],22);B([0,-80,0],[0,40,0],95);B([-55,-90,0],[-95,50,0],22);B([55,-90,0],[95,50,0],22);B([-28,50,0],[-38,180,0],32);B([28,50,0],[38,180,0],32);
+ const h=1+.15*Math.max(0,Math.sin(t*6)),br=1+.08*Math.sin(t*2);
+ S(-8,-156,0,16,PNK);S(10,-156,0,16,PNK);S(0,-108,12,8,ORG);S(-24,-68,0,22*br,'#f6a5a5',.85);S(24,-68,0,22*br,'#f6a5a5',.85);S(8,-55,18,13*h,RED);
+ S(-18,-28,14,21,'#9c3f2e');S(2,-30,14,14,'#9c3f2e');S(22,-16,14,15,ORG);L([-12,-8,4],[20,-4,4],9,YEL);S(-28,2,-14,11,'#8b2f4f');S(28,2,-14,11,'#8b2f4f');
+ for(let i=0;i<14;i++)S(Math.sin(i*1.4+t)*22,10+i*2.6,14,8,PNK);S(0,54,10,12,BLUE);
+ [['Brain',0,-156,'শরীর নিয়ন্ত্রণ করে।'],['Thyroid',0,-108,'Thyroxine হরমোন দেয়।'],['Lungs',-24,-68,'অক্সিজেন নেয়, কার্বন ডাই-অক্সাইড ছাড়ে।'],['Heart',8,-55,'রক্ত পাম্প করে।'],['Liver',-18,-28,'বিপাক ও বিষ নিষ্ক্রিয় করে, পিত্ত তৈরি করে।'],['Stomach',22,-16,'খাবার হজম শুরু করে (প্রোটিন)।'],['Pancreas',8,-6,'Insulin ও lipase দেয়।'],['Kidneys',28,2,'রক্ত ছেঁকে প্রস্রাব তৈরি করে।'],['Intestines',0,28,'হজম ও শোষণ।'],['Bladder',0,54,'প্রস্রাব জমা রাখে।']].forEach(a=>T(a[1],a[2],14,a[0],a[3]))}],
+['pH',"স্লাইডার টেনে pH বদলান।",()=>{const C=i=>`hsl(${i*20},80%,55%)`;for(let i=0;i<=14;i++){const x=(i-7)*20;S(x,60,0,i==ph?17:9,C(i))}
+ cloud(45,0,-50,0,70,60,50,7,C(ph),6);const n=ph<7?'Acidic (অম্ল)':ph>7?'Alkaline (ক্ষার)':'Neutral (নিরপেক্ষ)';T(0,-50,0,'pH '+ph+' · '+n,'pH স্কেল ০–১৪ দিয়ে তরলের অম্লতা বা ক্ষারত্ব মাপা হয়।');T(-140,60,0,'0 অম্ল','৭-এর কম হলে অম্ল।','#fff',45);T(140,60,0,'14 ক্ষার','৭-এর বেশি হলে ক্ষার।','#fff',45)}],
+['Membrane',"তিন রকম পর্দা। নিচের বোতামে বদলান।",()=>{membrane(6);for(let i=0;i<10;i++){const k=(t*.25+i/10)%1,big=i%2;let x=-120+240*k;if(mem==2||(mem==1&&big))x=-14-Math.abs(Math.sin(t*1.5+i))*110;S(x,-90+i*20,rnd(i)*60-30,big?13:7,big?RED:BLUE)}
+ T(0,-110,0,['Permeable','Semi-permeable','Impermeable'][mem],['সব পদার্থ যেতে দেয়।','কিছু পদার্থ যেতে দেয়, কিছু আটকায়।','কোনো পদার্থ যেতে দেয় না।'][mem],YEL)}],
+['Diffusion',"Solute বেশি ঘনত্ব থেকে কম ঘনত্বে যায়, সমান না হওয়া পর্যন্ত।",()=>{membrane(3);const k=Math.min(1,(t%9)/6);for(let i=0;i<30;i++){const x0=-130+rnd(i)*105,x1=i%2?18+rnd(i+5)*112:x0;S(x0+(x1-x0)*k+Math.sin(t*3+i)*4,rnd(i+11)*200-100,rnd(i+7)*100-50,9,RED)}
+ T(-90,-100,0,'বেশি ঘনত্ব','এখান থেকে solute বের হয়।',RED);T(90,-100,0,'কম ঘনত্ব','Solute এদিকে আসে।');T(0,110,0,'Permeable পর্দা','Solute পার হতে পারে।',YEL)}],
+['Osmosis',"Solvent (পানি) কম ঘনত্ব থেকে বেশি ঘনত্বে যায়।",()=>{membrane(5);const k=Math.min(1,(t%9)/6);cloud(6,-70,30,0,50,70,50,10,RED,3);cloud(18,70,30,0,50,70,50,10,RED,3);
+ for(let i=0;i<40;i++){const x0=-130+rnd(i+20)*115,go=i<20,x1=go?15+rnd(i+30)*115:x0;S(x0+(x1-x0)*k,rnd(i+40)*190-85,rnd(i+50)*100-50,4,BLUE)}
+ L([-135,-100+70*k,0],[-8,-100+70*k,0],3,BLUE);L([8,-100-35*k,0],[135,-100-35*k,0],3,BLUE);
+ T(-70,30,0,'কম ঘনত্ব','এখান থেকে পানি বের হয়ে যায়।',BLUE);T(70,30,0,'বেশি ঘনত্ব','পানি এদিকে আসে, স্তর বাড়ে।',RED);T(0,110,0,'Semi-permeable','পানি যায়, solute আটকে থাকে।',YEL)}],
+['Hormone',"Endocrine gland থেকে রক্তে, রক্ত থেকে target cell-এ।",()=>{shell(35,60,PUR,.9,-120,-40);L([-130,40,0],[130,40,0],36,RED,.4);for(let i=0;i<8;i++){const k=(t*.18+i/8)%1;let x,y;if(k<.2){x=-120;y=-40+400*k}else if(k<.8){x=-120+400*(k-.2);y=40}else{x=120;y=40-400*(k-.8)}S(x,y,12,7,YEL)}shell(35,60,GRN,.9,120,-40);
+ T(-120,-40,0,'Endocrine gland','হরমোন নিঃসরণ করে। যেমন: pancreas, thyroid।',PUR,-60);T(0,40,0,'রক্তস্রোত','হরমোন সারা শরীরে ঘোরে।',RED);T(120,-40,0,'Target cell','হরমোন পেয়ে সাড়া দেয়।',GRN,-60)}],
+['Enzyme',"Substrate জোড়া লাগে, বিক্রিয়া হয়, enzyme অপরিবর্তিত থাকে।",()=>{for(let x=-3;x<=3;x++)for(let y=0;y<3;y++)if(!(y==0&&Math.abs(x)<2))S(x*24,20+y*24,0,17,PUR);const k=(t%6)/6,y=k<.4?-120+k*325:10,d=k>.65?(k-.65)*320:0;S(-13-d,y-d*.7,0,15,ORG);S(13+d,y-d*.7,0,15,GRN);
+ T(-13-d,y-d*.7,0,'Substrate','যার ওপর enzyme কাজ করে।',ORG);T(0,68,0,'Enzyme','Exocrine gland থেকে আসে (স্লাইড অনুযায়ী); বিক্রিয়ার পরও একই থাকে। যেমন: lipase।',PUR)}],
+['ATP',"Mitochondria-তে ATP তৈরি হয়।",()=>{for(let i=0;i<200;i++){const y=1-2*(i+.5)/200,q=Math.sqrt(1-y*y),f=i*2.4;S(140*y,70*q*Math.cos(f),70*q*Math.sin(f),4,ORG,.4)}for(let x=-110;x<=110;x+=6)L([x,Math.sin(x/17)*42,0],[x+6,Math.sin((x+6)/17)*42,0],9,PNK);for(let i=0;i<10;i++){const k=(t*.3+i/10)%1,a=i*2.1;S(Math.cos(a)*k*170,Math.sin(a)*k*150,20,6,YEL,1-k)}
+ T(-90,0,60,'Mitochondrion','কোষের শক্তিঘর।',ORG);T(20,30,0,'Cristae','ভাঁজ করা ভেতরের পর্দা।',PNK);T(60,-90,20,'ATP','কোষের ব্যবহারযোগ্য শক্তি বহনকারী অণু।',YEL)}],
+['Inflammation',"আঘাত ও জীবাণুর বিরুদ্ধে শরীরের প্রতিরক্ষা।",()=>{for(let x=-140;x<=140;x+=18)for(let z=-40;z<=40;z+=20)S(x,-40,z,8,SKIN,.8);L([-150,90,0],[150,90,0],34,RED,.45);L([40,-140,0],[0,-10,0],7,GRY);
+ for(let i=0;i<16;i++)S(Math.sin(t+i*2)*(15+rnd(i)*50),-5+Math.cos(t*.8+i)*22,rnd(i+3)*60-30,5,GRN);for(let i=0;i<4;i++){const k=(t*.2+i/4)%1,x=(i%2?1:-1)*(120-90*k);S(x,90-90*k,10,15,'#e2e8f0');S(x,90-90*k,23,5,PUR)}
+ T(20,-70,0,'Injury','কাঁটা বা আঘাত।');T(0,-5,0,'জীবাণু (Infection)','টিস্যুতে জীবাণু ঢুকে বংশবৃদ্ধি করাই infection।',GRN);T(-60,40,10,'White blood cell','জীবাণু আক্রমণ করে।');T(100,90,0,'Capillary','রক্তনালি। Inflammation-এর লক্ষণ: pain, heat, redness, swelling, loss of function।',RED)}]
+];
+function gauge(w,h){const cx=w/2,cy=h*.62,R=Math.min(w*.38,150),A=i=>Math.PI+i*Math.PI/15,C=i=>`hsl(${i<8?i*17:119+(i-7)*23},75%,${i<8?52:48}%)`;
+ g.save();g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<15;i++){g.fillStyle=C(i);g.beginPath();g.arc(cx,cy,R,A(i),A(i+1));g.arc(cx,cy,R*.62,A(i+1),A(i),true);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+  const m=A(i+.5);g.fillStyle=getComputedStyle(document.body).color;g.font=(i==ph?'700 17px':'600 12px')+' system-ui';g.fillText(i,cx+Math.cos(m)*(R+14),cy+Math.sin(m)*(R+14))}
+ const m=A(ph+.5),n=[Math.cos(m),Math.sin(m)];g.fillStyle=getComputedStyle(document.body).color;g.beginPath();g.moveTo(cx+n[0]*R*.9,cy+n[1]*R*.9);g.lineTo(cx-n[1]*7,cy+n[0]*7);g.lineTo(cx+n[1]*7,cy-n[0]*7);g.fill();g.beginPath();g.arc(cx,cy,11,0,7);g.fill();
+ g.font='700 15px system-ui';g.fillText('NEUTRAL (নিরপেক্ষ)',cx,cy-R-44);g.fillStyle='#dc2626';g.fillText('ACIDIC',cx-R*.75,cy+22);g.fillText('অম্ল',cx-R*.75,cy+42);g.fillStyle='#6d28d9';g.fillText('ALKALINE',cx+R*.75,cy+22);g.fillText('ক্ষার',cx+R*.75,cy+42);
+ g.fillStyle=C(ph);g.font='800 30px system-ui';g.fillText('pH '+ph,cx,cy+82);g.font='700 16px system-ui';g.fillText(ph<7?'Acidic (অম্ল)':ph>7?'Alkaline (ক্ষার)':'Neutral (নিরপেক্ষ)',cx,cy+112);g.restore()}
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ items=[];labs=[];hits=[];if(cur===4){gauge(w,h);return}scenes[cur][2]();
+ const c=Math.cos(ry),s=Math.sin(ry),sc=Math.min(w/360,h/400)*zoom;
+ const P=([x,y,z])=>{const X=x*c+z*s,Z=z*c-x*s,f=600/(600-Z);return[w/2+X*f*sc,h/2+y*f*sc,Z,f*sc]};
+ items.map(o=>{const q=o.p.map(P);return{o,q,z:q.reduce((a,b)=>a+b[2],0)/q.length}}).sort((a,b)=>a.z-b.z).forEach(({o,q})=>{g.globalAlpha=Math.max(0,o.a);const[x,y,,f]=q[0];
+  if(o.w){g.strokeStyle=o.c;g.lineWidth=o.w*f;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(q[1][0],q[1][1]);g.stroke()}
+  else{const r=Math.max(.5,o.r*f),G=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);G.addColorStop(0,'#fff');G.addColorStop(.3,o.c);G.addColorStop(1,'#111a');g.fillStyle=o.c;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=G;g.fill()}});
+ g.globalAlpha=1;hits=[];g.font='600 12px system-ui';g.textBaseline='middle';g.textAlign='left';
+ const pts=labs.map((l,i)=>({l,i,q:P(l.p)})),sides=[[],[]];[...pts].sort((a,b)=>a.q[0]-b.q[0]).forEach((a,n)=>sides[n<pts.length/2?0:1].push(a));
+ sides.forEach((list,side)=>{list.sort((a,b)=>a.q[1]-b.q[1]);let low=0;list.forEach(a=>{a.y=Math.max(low+27,Math.min(a.q[1]+a.l.dy,h-16));low=a.y});let lim=h-14;for(let n=list.length-1;n>=0;n--){list[n].y=Math.min(list[n].y,lim);lim=list[n].y-27}
+  list.forEach(({l,i,q,y})=>{const tw=g.measureText(l.name).width+14,x=side?w-tw-4:4;g.strokeStyle='#64748b';g.lineWidth=1;g.beginPath();g.moveTo(side?x:x+tw,y);g.lineTo(q[0],q[1]);g.stroke();g.fillStyle='#fff';g.fillRect(x,y-12,tw,24);g.strokeStyle=i===sel?'#1d4ed8':'#cbd5e1';g.lineWidth=i===sel?2.5:1;g.strokeRect(x,y-12,tw,24);g.fillStyle='#172033';g.fillText(l.name,x+7,y);g.beginPath();g.arc(q[0],q[1],3,0,7);g.fill();hits.push({x,y:y-13,w:tw,h:26,i,l})})})}
+let sel=-1;function choose(i){sel=i;draw();show(labs[i].name,labs[i].info)}
+function show(n,i){$('info').innerHTML='';const b=document.createElement('b');b.textContent=n;$('info').append(b,document.createElement('br'),i)}
+function pick(i){cur=i;t=0;sel=-1;ry=i>=4&&i!=10?.25:.4;$('tabs').value=i;show(scenes[i][0],scenes[i][1]);
+ const e=$('extra');e.innerHTML='';if(i==4){e.innerHTML='<input type="range" min="0" max="14" aria-label="pH">';e.firstChild.value=ph;e.firstChild.oninput=v=>{ph=+v.target.value;draw()}}
+ if(i==5)['Permeable','Semi','Impermeable'].forEach((n,j)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{mem=j;draw()};e.append(b,' ')});draw()}
+[['Anatomy পরিচিতি',['স্তর','Cell','Tissue','অঙ্গ']],['কোষের রসায়ন ও কাজ',['pH','Membrane','Diffusion','Osmosis','ATP']],['নিয়ন্ত্রণ ও প্রতিরক্ষা',['Hormone','Enzyme','Inflammation']]].forEach(([n,a])=>{const o=document.createElement('optgroup');o.label=n;a.forEach(x=>o.append(new Option(x,scenes.findIndex(s=>s[0]===x))));$('tabs').append(o)});$('tabs').onchange=e=>pick(+e.target.value);$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+let px=null,moved=0;cv.onpointerdown=e=>{px=e.clientX;moved=0};cv.onpointermove=e=>{if(px!==null){const d=e.clientX-px;ry+=d*.01;moved+=Math.abs(d);px=e.clientX;draw()}};
+cv.onpointerup=cv.onpointercancel=()=>px=null;cv.onclick=e=>{if(moved>8)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=hits.find(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h);if(h)choose(h.i)};
+$('pause').onclick=()=>{run=!run;$('pause').textContent=run?'থামান':'চালান'};if(!run)$('pause').textContent='চালান';
+function step(d){const a=[...$('tabs').options].map(o=>+o.value);pick(a[(a.indexOf(cur)+d+a.length)%a.length])}
+const Q=[['জীবের গঠন ও কাজের একক কোনটি?','Tissue','Cell','Organ',1],['ATP কোথায় তৈরি হয়?','Mitochondria','Lysosome','Golgi',0],['Neutral pH কত?','0','14','7',2],['Osmosis-এ কী যায়?','Solvent','Solute','দুটোই না',0],['Diffusion-এ solute কোন দিকে যায়?','কম → বেশি','বেশি → কম','যায় না',1],['Insulin আসে কোথা থেকে?','Thyroid','Liver','Pancreas',2],['টিস্যু কত প্রকার?','৩','৪','৫',1],['কোনটি connective tissue?','Blood','Brain','Epidermis',0],['বিক্রিয়ার পর অপরিবর্তিত থাকে?','Substrate','Enzyme','ATP',1],['জীবাণুর প্রবেশ ও বংশবৃদ্ধি হলো?','Inflammation','Absorption','Infection',2]];
+let score=0,done=0;Q.forEach((q,i)=>{const d=document.createElement('div');d.className='card';d.textContent=(i+1)+'. '+q[0];const r=document.createElement('div');r.className='row';const bs=[1,2,3].map(k=>{const b=document.createElement('button');b.textContent=q[k];b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;done++;const ok=k-1==q[4];if(ok)score++;bs[q[4]].textContent='✅ '+q[q[4]+1];if(!ok)b.textContent='❌ '+q[k];$('sc').textContent=`স্কোর: ${score}/${done}`};r.append(b);return b});d.append(r);$('quiz').append(d)});
+const p=document.createElement('b');p.id='sc';$('quiz').append(p);
+pick(0);let prev=performance.now();(function loop(n){const dt=Math.min(.05,((n||prev)-prev)/1000);prev=n||prev;if(run){t+=dt;if(px===null)ry=cur<4||cur==10?ry+dt*.25:Math.sin(t*.4)*.35}draw();requestAnimationFrame(loop)})();
+</script></body></html>
