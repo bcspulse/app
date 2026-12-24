@@ -6,7 +6,10 @@ const L=new THREE.DirectionalLight(0xffffff,.7);L.position.set(3,5,8);S.add(L);
 let G,parts=[],flows=[],cur=0,run=true,t=0,rx=.15,ry=0,down=null;
 const size=()=>{const w=s.clientWidth;R.setSize(w,380);C.aspect=w/380;C.position.z=Math.max(11,10.5/C.aspect);C.updateProjectionMatrix()};
 function mesh(geo,c,op){return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,side:2,transparent:op<1,opacity:op,depthWrite:op==1}))}
-function make(type,z,c){const[a,b=a,d=a]=z,o=c=='c'||c=='w'?.4:c=='m'||c=='v'?.7:1,k=col[c];let m;
+const pts=q=>q.split(' ').map(V);
+function make(type,z,c,raw){if(type=='u'){const[r,q]=raw.split(';');return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts(q)),80,+r,10),col[c],1)}
+if(type=='d'){const a=z[0],m=mesh(new THREE.LatheGeometry([[0,-1.3],[1.3,.2],[1.3,.35],[.75,.9],[0,.9]].map(p=>new THREE.Vector2(p[0]*a,p[1]*a)),8),col[c],.4);m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x2563eb})));return m}
+const[a,b=a,d=a]=z,o=c=='c'||c=='w'?.4:c=='m'||c=='v'?.7:1,k=col[c];let m;
 if(type=='s'){m=mesh(new THREE.SphereGeometry(1,32,20),k,o);m.scale.set(a,b,d)}
 else if(type=='b')m=mesh(new THREE.BoxGeometry(a,b,d),k,o);
 else if(type=='c'||type=='x'){m=mesh(new THREE.CylinderGeometry(a,a,b,32),k,o);if(type=='x')m.rotation.z=Math.PI/2}
@@ -18,16 +21,16 @@ if(i%3==0)m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new T
 return m}
 function show(i){cur=(i+M.length)%M.length;const[,,ps,fl,note]=M[cur];if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
 G=new THREE.Group();S.add(G);s.querySelectorAll('span').forEach(e=>e.remove());$('l').innerHTML='';ry=0;rx=.15;
-parts=ps.map((p,n)=>{const[name,type,pos,z,c,an]=p.split('|'),m=make(type,z.split(',').map(Number),c);m.position.copy(V(pos));G.add(m);
-const tag=document.createElement('span');tag.textContent=n+1;s.appendChild(tag);const li=document.createElement('li');li.textContent=name;$('l').appendChild(li);
-const size0=z.split(',').map(Number),at=V(pos);if(type=='t'||type=='a')at.y+=size0[0];
+parts=ps.map((p,n)=>{const[name,type,pos,z,c,an]=p.split('|'),m=make(type,z.split(',').map(Number),c,z);m.position.copy(V(pos));G.add(m);
+const tag=document.createElement('span'),li=document.createElement('li');if(name){tag.textContent=$('l').children.length+1;s.appendChild(tag);li.textContent=name;$('l').appendChild(li)}
+const size0=z.split(',').map(Number),at=V(pos);if(type=='t'||type=='a')at.y+=size0[0];if(type=='u'){const q=pts(z.split(';')[1]);at.copy(new THREE.CatmullRomCurve3(q).getPointAt(.5))}
 li.onclick=()=>parts.forEach(q=>{const on=q.li===li;q.li.classList.toggle('on',on);q.m.traverse(o=>o.material&&o.material.emissive&&o.material.emissive.set(on?0x555500:0))});
 return{m,tag,li,at,an,base:m.scale.clone()}});
 flows=fl.map(f=>{const path=new THREE.CurvePath(),v=f.split(' ').map(V);v.slice(1).forEach((b,j)=>path.add(new THREE.LineCurve3(v[j],b)));
 G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:0xd97706})));
 return{path,dots:[0,1,2,3,4].map(()=>{const d=mesh(new THREE.SphereGeometry(.11,10,10),0xf59e0b,1);G.add(d);return d})}});
 $('n').textContent=note;$('q').value=cur;history.replaceState(null,'','#'+cur)}
-let group;M.forEach((m,i)=>{if(!group||group.label!=m[0]){group=document.createElement('optgroup');group.label=m[0];$('q').appendChild(group)}group.appendChild(new Option(m[1],i))});
+const groups={};M.forEach((m,i)=>{let g=groups[m[0]];if(!g){g=groups[m[0]]=document.createElement('optgroup');g.label=m[0];$('q').appendChild(g)}g.appendChild(new Option(m[1],i))});
 $('q').onchange=e=>show(+e.target.value);$('pv').onclick=()=>show(cur-1);$('nx').onclick=()=>show(cur+1);
 $('pl').onclick=()=>{run=!run;$('pl').textContent=run?'থামান':'চালান'};
 s.onpointerdown=e=>down=[e.clientX,e.clientY];onpointerup=onpointercancel=()=>down=null;
