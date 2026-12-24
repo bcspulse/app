@@ -23,7 +23,7 @@ else{m=new THREE.Group();for(let i=0;i<40;i++){const y=(i/39-.5)*b,q=y*2.8,p=[0,
 p.forEach(v=>{const e=mesh(new THREE.SphereGeometry(.12,8,8),k,1);e.position.copy(v);m.add(e)});
 if(i%3==0)m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:col.g})))}}
 return m}
-function show(i){cur=(i+M.length)%M.length;let[,,ps,fl,note]=M[cur];const build=M[cur].build;custom=null;if(build){ps=[];fl=[]}if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
+function show(i){window.hold=null;cur=(i+M.length)%M.length;let[,,ps,fl,note]=M[cur];const build=M[cur].build;custom=null;if(build){ps=[];fl=[]}if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
 G=new THREE.Group();S.add(G);s.querySelectorAll('span').forEach(e=>e.remove());$('l').innerHTML='';ry=0;rx=.15;t=0;
 let group=-1;parts=ps.map((p,n)=>{const[name,type,pos,z,c,an]=p.split('|'),m=make(type,z.split(',').map(Number),c,z);m.position.copy(V(pos));G.add(m);
 const tag=document.createElement('span'),li=document.createElement('li');if(name)group++;const g=group;if(name){tag.textContent=M[cur][5]?($('l').children.length+1)+'. '+name.split(/[:(]/)[0]:$('l').children.length+1;if(M[cur][5])tag.className='t';s.appendChild(tag);li.textContent=name;$('l').appendChild(li)}
@@ -33,7 +33,7 @@ return{m,g,name,tag,li,at,an,base:m.scale.clone()}});
 flows=fl.map(f=>{const path=new THREE.CurvePath(),v=f.split(' ').map(V);v.slice(1).forEach((b,j)=>path.add(new THREE.LineCurve3(v[j],b)));
 if(!M[cur][6])G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:0xd97706})));
 return{path,dots:[0,1,2,3,4].map(()=>{const d=mesh(new THREE.SphereGeometry(.11,10,10),0xf59e0b,1);G.add(d);return d})}});
-size();$('n').textContent=note;$('q').value=cur;extra();
+size();$('n').textContent=note+(M[cur][1]=='জিহ্বার স্বাদ'?' (টীকা: বাস্তবে জিহ্বার প্রায় সব অংশই সব স্বাদ বুঝতে পারে।)':'');$('q').value=cur;extra();
 if(build){custom=build(G,$('x'));parts=custom.parts.map(([name,m,at],g)=>{const tag=document.createElement('span'),li=document.createElement('li');tag.className='t';tag.textContent=name.split(':')[0];li.textContent=name;s.appendChild(tag);$('l').appendChild(li);
 li.onclick=()=>{parts.forEach(q=>{const on=q.g===g;q.li.classList.toggle('on',on);q.m.traverse(o=>o.material&&o.material.emissive&&o.material.emissive.set(on?0x555500:0))})};
 return{m,g,name,tag,li,at,an:'',base:m.scale.clone()}})}history.replaceState(null,'','#'+cur)}
@@ -74,9 +74,18 @@ if(run)p.li.classList.toggle('on',now);p.m.scale.copy(p.base).multiplyScalar(now
 if(m[1]=='হৃৎপিণ্ড'&&run&&!custom){const f=(t/1.2)%1,beat=(a,b)=>f>a&&f<b?1-.12*Math.sin(Math.PI*(f-a)/(b-a)):1;
 parts.forEach(p=>{if(p.name.includes('অলিন্দ'))p.m.scale.copy(p.base).multiplyScalar(beat(0,.2));else if(p.name.includes('নিলয়'))p.m.scale.copy(p.base).multiplyScalar(beat(.22,.6))})}}
 addEventListener('heartstep',e=>parts.forEach(q=>{const on=q.name.includes(e.detail);q.li.classList.toggle('on',on);q.m.traverse(o=>o.material&&o.material.emissive&&o.material.emissive.set(on?0x777700:0))}));
+$('l').addEventListener('click',e=>{const li=e.target.closest('li'),p=li&&parts.find(q=>q.li===li);if(p)window.hold=[p.g,Date.now()+6000]});
+$('q').addEventListener('change',()=>window.hold=null);
 (function f(){requestAnimationFrame(f);if(run)t+=.016;G.rotation.set(rx,ry+Math.sin(t*.4)*.3,0);
+if(!custom&&parts.length){const N=Math.max(...parts.map(p=>p.g))+1,now=(window.hold&&Date.now()<window.hold[1])?window.hold[0]:Math.floor(t/1.3)%N;parts.forEach(p=>{const on=p.g===now;p.m.traverse(o=>o.material&&o.material.emissive&&o.material.emissive.setScalar(on?.22+.18*Math.sin(t*9):0));if(p.base&&p.an!='p'&&p.m.geometry&&p.m.geometry.type!='TubeGeometry')p.m.scale.copy(p.base).multiplyScalar(on?1.12+.06*Math.sin(t*9):1);if(p.li)p.li.classList.toggle('on',on);if(p.li&&p.tag){const all=$('l').children,no=[...all].indexOf(p.li)+1,full=all.length<=5||on,txt=full?no+'. '+p.li.textContent.replace(/^\d+\.\s*/,'').split(/[:(]/)[0].trim():String(no);if(p.tag.textContent!==txt){p.tag.textContent=txt;p.tag.className=full?'t':''}p.tag.style.zIndex=on?2:1}})}
 parts.forEach(p=>{if(run&&p.an=='p')p.m.scale.copy(p.base).multiplyScalar(1+.08*Math.sin(t*5));if(run&&p.an=='y')p.m.rotation.y+=.025;if(run&&p.an=='r'){if(p.m.isGroup||p.m.geometry.type=='TorusGeometry')p.m.rotation.y+=.03;else p.m.rotation.z-=.02}});
 parts.forEach(p=>{if(p.an=='q'){if(p.x0===undefined)p.x0=p.m.position.x;p.m.position.x=p.x0+(run?.14*Math.sin(t*14)*Math.abs(Math.sin(t*1.3)):0)}});
 if(custom)custom.tick(run);
 live();flows.forEach(q=>q.dots.forEach((d,i)=>d.position.copy(q.path.getPointAt((t*.15+i/5)%1))));
+if(M[cur][1]=='স্ট্রোক'&&flows.length){const c=t%10,k=Math.min(1,Math.max(0,(c-3)/1.5)),dead=Math.min(1,Math.max(0,(c-4.5)/3));const pts=[[0,-3.2,1.2],[0,-1.4,1.2],[-.4,-.6,1.25],[-.9,.6,1.2]].map(a=>new THREE.Vector3(...a));const path=new THREE.CatmullRomCurve3(pts);
+flows[0].dots.forEach((d,i)=>{let u=(t*.3+i/5)%1;if(k>.5)u=Math.min(u,.56-i*.035);d.position.copy(path.getPointAt(u))});
+const by=n=>parts.find(p=>p.li&&p.li.textContent.includes(n));const clot=by('জমাট'),area=by('না পাওয়া');
+if(clot)clot.m.scale.copy(clot.base).multiplyScalar(.01+k*(1+.08*Math.sin(t*8)));
+if(area)area.m.traverse(o=>{if(o.material){o.material.color.set(0xffc1d9).lerp(new THREE.Color(0x3f3f55),dead);o.material.opacity=.45+.5*dead;o.material.transparent=true}});
+let cap=document.getElementById('cap');if(!cap){cap=document.createElement('span');cap.id='cap';cap.className='t';cap.style.cssText='left:50%;top:356px;max-width:96%;font-size:13px;line-height:24px';s.appendChild(cap)}const br=by('মস্তিষ্ক');if(br&&br.tag)br.tag.style.marginTop='24px';cap.textContent=c<3?'① স্বাভাবিক রক্তপ্রবাহ':c<4.5?'② ধমনীতে রক্ত জমাট বাঁধছে':c<7.5?'③ রক্ত আটকে গেছে, অক্সিজেন যাচ্ছে না':'④ মস্তিষ্কের কোষ ক্ষতিগ্রস্ত: এটাই স্ট্রোক'}
 G.updateMatrixWorld();parts.forEach(p=>{const v=p.at.clone().applyMatrix4(G.matrixWorld).project(C);const half=p.tag.offsetWidth/2+2;p.tag.style.left=Math.max(half,Math.min(s.clientWidth-half,(v.x+1)*s.clientWidth/2))+'px';p.tag.style.top=(1-v.y)*190+'px'});R.render(S,C)})();
