@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>Library · BCS Pulse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#eef2fb;color:#0f172a;font-family:system-ui,"Noto Sans Bengali",sans-serif;line-height:1.5}
+header{background:linear-gradient(160deg,#172a6e,#2349c4 60%,#3b6cf0);color:#fff;padding:18px 16px}
+header a{color:#fff;text-decoration:none}h1{font-size:20px;margin:8px 0 0}
+main{max-width:600px;margin:auto;padding:14px}
+.c{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+input{box-sizing:border-box;width:100%;padding:12px;margin-bottom:8px;border:1px solid #94a3b8;border-radius:12px;font:inherit;background:transparent;color:inherit}
+button{border:0;border-radius:12px;padding:12px 14px;background:#2563eb;color:#fff;font:inherit;font-weight:700}
+.b{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e2e8f0}.b:last-child{border:0}
+.b a{flex:1;min-width:0;overflow-wrap:anywhere;color:inherit;font-weight:700;text-decoration:none}
+.b button{background:transparent;color:#dc2626;padding:8px}
+@media(prefers-color-scheme:dark){body{background:#080e1f;color:#e8edf5}.c{background:#121b33}.b{border-color:#22304d}}
+</style></head><body>
+<header><a href="./">← BCS Pulse</a><h1>📚 Library</h1></header>
+<main>
+<div class="c"><input id="n" placeholder="বইয়ের নাম"><input id="u" type="url" placeholder="Drive লিংক (https://...)"><button id="add">বই যোগ করুন</button></div>
+<div class="c"><input id="q" type="search" placeholder="🔍 বই খুঁজুন"><div id="list"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), K='ep_library';
+const load=()=>{try{const a=JSON.parse(localStorage.getItem(K));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const save=a=>{try{localStorage.setItem(K,JSON.stringify(a));return true}catch(e){alert('সেভ করা যায়নি');return false}};
+function draw(){
+ const box=$('list'),q=$('q').value.trim().toLowerCase();box.textContent='';
+ const a=load();
+ a.forEach((b,i)=>{
+  if(!b.n.toLowerCase().includes(q))return;
+  const row=document.createElement('div');row.className='b';
+  const l=document.createElement('a');l.textContent='📖 '+b.n;if(/^https:\/\//i.test(b.u))l.href=b.u;l.target='_blank';l.rel='noopener';
+  const d=document.createElement('button');d.textContent='মুছুন';
+  d.onclick=()=>{if(confirm('তালিকা থেকে মুছবেন?')){const x=load();x.splice(i,1);save(x);draw()}};
+  row.append(l,d);box.append(row);
+ });
+ if(!box.children.length)box.textContent=a.length?'কোনো বই পাওয়া যায়নি':'এখনো কোনো বই যোগ করেননি';
+}
+$('add').onclick=()=>{
+ const n=$('n').value.trim(),u=$('u').value.trim();
+ if(!n||!/^https:\/\/\S+$/i.test(u)){alert('বইয়ের নাম ও https:// দিয়ে শুরু হওয়া লিংক দিন');return}
+ const a=load();a.unshift({n,u});if(save(a)){$('n').value=$('u').value='';draw()}
+};
+$('q').oninput=draw;draw();
+</script>
+</body></html>
