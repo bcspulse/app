@@ -6,8 +6,8 @@ let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){fail('
 R.setPixelRatio(Math.min(devicePixelRatio,2));s.appendChild(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,.1,100);S.add(new THREE.AmbientLight(0xffffff,.65));
 const L=new THREE.DirectionalLight(0xffffff,.7);L.position.set(3,5,8);S.add(L);
-let G,parts=[],flows=[],cur=0,run=true,t=0,rx=.15,ry=0,down=null;
-const size=()=>{const w=s.clientWidth;R.setSize(w,380);C.aspect=w/380;C.position.z=Math.max(11,10.5/C.aspect);C.updateProjectionMatrix()};
+let custom=null,G,parts=[],flows=[],cur=0,run=true,t=0,rx=.15,ry=0,down=null;
+var size=()=>{const w=s.clientWidth;R.setSize(w,380);C.aspect=w/380;const F={'প্রিজমে বিচ্ছুরণ':5,'নিউরন':5,'নেফ্রন':4.4,'চোখের ত্রুটি':4.9,'এসি জেনারেটর':4.4}[M[cur]&&M[cur][1]]||0;C.position.z=Math.max(11,10.5/C.aspect,F/(.364*C.aspect));C.updateProjectionMatrix()};
 function mesh(geo,c,op){return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,side:2,transparent:op<1,opacity:op,depthWrite:op==1}))}
 const pts=q=>q.split(' ').map(V);
 function make(type,z,c,raw){if(type=='u'){const[r,q]=raw.split(';');return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts(q)),80,+r,10),col[c],1)}
@@ -23,7 +23,7 @@ else{m=new THREE.Group();for(let i=0;i<40;i++){const y=(i/39-.5)*b,q=y*2.8,p=[0,
 p.forEach(v=>{const e=mesh(new THREE.SphereGeometry(.12,8,8),k,1);e.position.copy(v);m.add(e)});
 if(i%3==0)m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:col.g})))}}
 return m}
-function show(i){cur=(i+M.length)%M.length;const[,,ps,fl,note]=M[cur];if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
+function show(i){cur=(i+M.length)%M.length;let[,,ps,fl,note]=M[cur];const build=M[cur].build;custom=null;if(build){ps=[];fl=[]}if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
 G=new THREE.Group();S.add(G);s.querySelectorAll('span').forEach(e=>e.remove());$('l').innerHTML='';ry=0;rx=.15;t=0;
 let group=-1;parts=ps.map((p,n)=>{const[name,type,pos,z,c,an]=p.split('|'),m=make(type,z.split(',').map(Number),c,z);m.position.copy(V(pos));G.add(m);
 const tag=document.createElement('span'),li=document.createElement('li');if(name)group++;const g=group;if(name){tag.textContent=M[cur][5]?($('l').children.length+1)+'. '+name.split(/[:(]/)[0]:$('l').children.length+1;if(M[cur][5])tag.className='t';s.appendChild(tag);li.textContent=name;$('l').appendChild(li)}
@@ -33,7 +33,10 @@ return{m,g,name,tag,li,at,an,base:m.scale.clone()}});
 flows=fl.map(f=>{const path=new THREE.CurvePath(),v=f.split(' ').map(V);v.slice(1).forEach((b,j)=>path.add(new THREE.LineCurve3(v[j],b)));
 if(!M[cur][6])G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:0xd97706})));
 return{path,dots:[0,1,2,3,4].map(()=>{const d=mesh(new THREE.SphereGeometry(.11,10,10),0xf59e0b,1);G.add(d);return d})}});
-$('n').textContent=note;$('q').value=cur;extra();history.replaceState(null,'','#'+cur)}
+size();$('n').textContent=note;$('q').value=cur;extra();
+if(build){custom=build(G,$('x'));parts=custom.parts.map(([name,m,at],g)=>{const tag=document.createElement('span'),li=document.createElement('li');tag.className='t';tag.textContent=name.split(':')[0];li.textContent=name;s.appendChild(tag);$('l').appendChild(li);
+li.onclick=()=>{parts.forEach(q=>{const on=q.g===g;q.li.classList.toggle('on',on);q.m.traverse(o=>o.material&&o.material.emissive&&o.material.emissive.set(on?0x555500:0))})};
+return{m,g,name,tag,li,at,an:'',base:m.scale.clone()}})}history.replaceState(null,'','#'+cur)}
 const PATH=[['মহাশিরা','শরীর থেকে অক্সিজেন-স্বল্প রক্ত ঊর্ধ্ব ও নিম্ন মহাশিরা দিয়ে আসে।'],
 ['ডান অলিন্দ','রক্ত ডান অলিন্দে জমা হয়।'],
 ['ত্রিপত্রী','ত্রিপত্রী কপাটিকা খুলে রক্ত ডান নিলয়ে যায়।'],
@@ -68,9 +71,12 @@ function live(){const m=M[cur];
 if(m[5]){const k=$('l').children.length,step=Math.floor(t/2.5)%(k+1);
 parts.forEach(p=>{const seen=!run||step==k||p.g<=step,now=run&&p.g==step;p.m.visible=seen;p.tag.style.display=seen?'':'none';
 if(run)p.li.classList.toggle('on',now);p.m.scale.copy(p.base).multiplyScalar(now?1.08+.05*Math.sin(t*6):1)})}
-if(m[1]=='হৃৎপিণ্ড'&&run){const f=(t/1.2)%1,beat=(a,b)=>f>a&&f<b?1-.12*Math.sin(Math.PI*(f-a)/(b-a)):1;
+if(m[1]=='হৃৎপিণ্ড'&&run&&!custom){const f=(t/1.2)%1,beat=(a,b)=>f>a&&f<b?1-.12*Math.sin(Math.PI*(f-a)/(b-a)):1;
 parts.forEach(p=>{if(p.name.includes('অলিন্দ'))p.m.scale.copy(p.base).multiplyScalar(beat(0,.2));else if(p.name.includes('নিলয়'))p.m.scale.copy(p.base).multiplyScalar(beat(.22,.6))})}}
+addEventListener('heartstep',e=>parts.forEach(q=>{const on=q.name.includes(e.detail);q.li.classList.toggle('on',on);q.m.traverse(o=>o.material&&o.material.emissive&&o.material.emissive.set(on?0x777700:0))}));
 (function f(){requestAnimationFrame(f);if(run)t+=.016;G.rotation.set(rx,ry+Math.sin(t*.4)*.3,0);
 parts.forEach(p=>{if(run&&p.an=='p')p.m.scale.copy(p.base).multiplyScalar(1+.08*Math.sin(t*5));if(run&&p.an=='y')p.m.rotation.y+=.025;if(run&&p.an=='r'){if(p.m.isGroup||p.m.geometry.type=='TorusGeometry')p.m.rotation.y+=.03;else p.m.rotation.z-=.02}});
+parts.forEach(p=>{if(p.an=='q'){if(p.x0===undefined)p.x0=p.m.position.x;p.m.position.x=p.x0+(run?.14*Math.sin(t*14)*Math.abs(Math.sin(t*1.3)):0)}});
+if(custom)custom.tick(run);
 live();flows.forEach(q=>q.dots.forEach((d,i)=>d.position.copy(q.path.getPointAt((t*.15+i/5)%1))));
-G.updateMatrixWorld();parts.forEach(p=>{const v=p.at.clone().applyMatrix4(G.matrixWorld).project(C);p.tag.style.left=(v.x+1)*s.clientWidth/2+'px';p.tag.style.top=(1-v.y)*190+'px'});R.render(S,C)})();
+G.updateMatrixWorld();parts.forEach(p=>{const v=p.at.clone().applyMatrix4(G.matrixWorld).project(C);const half=p.tag.offsetWidth/2+2;p.tag.style.left=Math.max(half,Math.min(s.clientWidth-half,(v.x+1)*s.clientWidth/2))+'px';p.tag.style.top=(1-v.y)*190+'px'});R.render(S,C)})();
