@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<title>আন্তর্জাতিক মানচিত্র (বাংলা 3D)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b2a45">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="বাংলা 3D আন্তর্জাতিক মানচিত্র। Interactive 3D world map in Bangla for GK study, with an equal-area world view and regional views of all continents, seas and boundary lines. Rotate, zoom and tap countries.">
+<style>
+@font-face{font-family:'Hind Siliguri';font-weight:400;src:url(font-1.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:'Hind Siliguri';font-weight:400;src:url(font-2.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Hind Siliguri';font-weight:600;src:url(font-3.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:'Hind Siliguri';font-weight:600;src:url(font-4.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Hind Siliguri';font-weight:700;src:url(font-5.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:'Hind Siliguri';font-weight:700;src:url(font-6.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b2a45;color:#fff;font-family:'Hind Siliguri',sans-serif}
+#stage,#labels{position:absolute;inset:0}canvas{display:block;touch-action:none}#labels{pointer-events:none;overflow:hidden}
+.l{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;text-align:center;line-height:1.2}
+.l b{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#111;font-size:12px;line-height:20px;text-shadow:none}
+.sea{color:#9fe0ff;font-style:italic}.city{color:#ffe27a;font-size:12px}
+header{position:absolute;top:0;left:0;right:0;padding:8px 8px 0;background:linear-gradient(#061a2ce6,#061a2c00)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+button{font:600 13px 'Hind Siliguri',sans-serif;border:0;border-radius:16px;padding:6px 12px;background:#ffffff22;color:#fff;white-space:nowrap;cursor:pointer}
+button.on{background:#1f9d55}h1{font-size:17px;margin:2px 4px}
+footer{position:absolute;left:8px;right:8px;bottom:8px}
+#info{background:#061a2cd9;border-radius:12px;padding:8px 12px;font-size:13px;max-height:24vh;overflow:auto}
+#bar{display:flex;justify-content:space-between;align-items:end;margin-bottom:6px}
+#scale{font-size:12px;text-align:center;text-shadow:0 0 3px #000}#line{height:6px;border:2px solid #fff;border-top:0;margin:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#info:has(.long){max-height:42vh}
+#q{width:100%;box-sizing:border-box;margin:0 0 6px;font:16px 'Hind Siliguri',sans-serif;border:0;border-radius:16px;padding:6px 14px;background:#fff;color:#111}
+#res{display:none;position:relative;z-index:5;background:#061a2cf5;border-radius:12px;max-height:45vh;overflow:auto;padding:4px}
+#res button{display:block;width:100%;text-align:left;white-space:normal;margin:3px 0}
+.wv .l{font-size:11px}
+#info.off{display:none}
+@media (orientation:landscape) and (max-height:520px){#info,#info:has(.long){max-height:22vh}h1{display:none}#q{padding:3px 14px;margin-bottom:4px}button{padding:3px 10px}}
+#res summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 10px;margin:3px 0;background:#ffffff18;border-radius:10px}
+#res details button{padding-left:24px}
+</style><style>
+button{min-height:44px;border-radius:22px;padding:6px 14px;touch-action:manipulation;transition:transform .12s,background .2s}
+button:active{transform:scale(.95)}
+#q{min-height:44px;border-radius:22px}
+header{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+footer{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#grab{display:block;width:100%;min-height:28px;padding:0;background:#061a2cd9;border-radius:12px 12px 0 0;touch-action:none;cursor:grab}
+#grab:active{transform:none}
+#grab::after{content:"";display:block;width:44px;height:5px;margin:auto;border-radius:3px;background:#ffffff99}
+#info,#info:has(.long){border-radius:0 0 12px 12px;max-height:var(--h,22vh);transition:max-height .25s ease}
+footer:has(#info.off) #grab{display:none}
+@media (orientation:landscape) and (max-height:520px){button,#q{min-height:36px}#info,#info:has(.long){max-height:var(--h,18vh)}}
+@media (min-width:900px) and (min-height:521px){#grab{display:none}#info,#info:has(.long){position:fixed;right:12px;bottom:72px;width:320px;max-height:55vh;border-radius:12px}}
+</style><style>
+h1{font-size:14px;margin:0 4px 4px}
+#q,button{min-height:36px}
+#q{padding:4px 14px;font-size:16px}
+nav button{font-size:13px;padding:3px 12px;border-radius:18px}
+nav{padding-bottom:4px}
+#bar{gap:6px}
+#bar>div:last-child{display:flex;gap:4px}
+#bar button{background:#061a2cf2;border:1px solid #ffffff40;padding:4px 10px;font-size:12px}
+#bar button.on{background:#1f9d55}
+#grab{min-height:24px}
+#info,#info:has(.long){max-height:var(--h,14vh)}
+</style><style>#info,#info:has(.long){max-height:var(--h,9vh)}nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}</style><style>
+@media (orientation:landscape) and (max-height:520px){
+header{display:flex;flex-wrap:wrap;column-gap:6px;padding-top:4px}
+#q{width:30%;margin:0 0 4px;min-height:34px}
+#cont{flex:1;min-width:0}
+#res{width:100%}
+#nav{width:100%}
+button{min-height:34px}
+#info,#info:has(.long){max-height:var(--h,22vh)}
+}
+</style><style>
+html,body{touch-action:pan-x pan-y pinch-zoom;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (orientation:landscape) and (max-height:520px){
+.l,.wv .l{font-size:10px}
+.l b{min-width:15px;height:15px;line-height:15px;font-size:9px}
+}
+</style><style>#bar button{padding:4px 8px}#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 40%,#02142a80)}
+.card{display:flex;gap:10px;align-items:center;font-size:15px}.card i{font-style:normal;font-size:34px}</style><style>
+:root{--fs:1}
+.l{font-size:calc(13px*var(--fs));opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.wv .l{font-size:calc(11px*var(--fs))}
+#info{font-size:calc(13px*var(--fs))}
+button,#q,nav button{min-height:44px}
+nav.more{-webkit-mask-image:linear-gradient(90deg,#000 85%,#0000);mask-image:linear-gradient(90deg,#000 85%,#0000)}
+#bar{flex-direction:column;align-items:stretch;gap:4px}
+#scale{align-self:flex-start}
+#bar>div:last-child{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;min-height:48px;border-radius:14px;font-size:12px;line-height:1.15}
+#bar button i{font-style:normal;font-size:17px}
+#info,#info:has(.long){max-height:var(--h,14vh);overscroll-behavior:contain;transition:max-height .3s cubic-bezier(.2,.8,.2,1)}
+#grab{min-height:30px}
+#info,#grab,#res,#bar button:not(.on){background:#08233ab8;-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+#info{border:1px solid #ffffff26;border-top:0}
+#side{position:absolute;right:8px;top:-104px;display:flex;flex-direction:column;gap:6px}
+#side button{width:44px;height:44px;padding:0;border-radius:50%;background:#08233ad9;border:1px solid #ffffff40;font-size:15px}
+#compass span{display:inline-block;font-size:20px;color:#ff6b5e}
+.l.mini{font-size:0!important}.l.mini br{display:none}
+#load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#0b2a45;transition:opacity .4s}
+#load i{width:46px;height:46px;border-radius:50%;border:4px solid #ffffff33;border-top-color:#4fd18b;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (orientation:landscape) and (max-height:520px){
+#bar{flex-direction:row;align-items:flex-end;justify-content:space-between}
+#bar>div:last-child{grid-template-columns:repeat(5,58px)}
+#bar button{min-height:40px;font-size:11px}#bar button i{font-size:14px}
+button,#q,nav button{min-height:36px}
+#side{top:-52px;flex-direction:row}#side button{min-height:40px;width:40px;height:40px}}
+@media (min-width:900px) and (min-height:521px){#bar{flex-direction:row;align-items:flex-end;justify-content:space-between}#bar>div:last-child{grid-template-columns:repeat(5,72px)}
+#info,#info:has(.long){bottom:84px;max-height:55vh}#side{position:fixed;top:auto;bottom:84px;right:368px}}
+</style><style>#side{top:-154px!important}#tools{display:none;position:fixed;z-index:15;right:60px;bottom:90px;flex-direction:column;gap:4px;background:#08233af2;padding:8px;border-radius:14px;max-height:60vh;overflow:auto}#tools.open{display:flex}#tools button{text-align:left}#labels.nb{opacity:0}#labels.nc .city,#labels.ns .sea{display:none!important}</style><style>
+/* tools menu stays clear of the header and bottom buttons */
+#tools{bottom:calc(150px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 340px);overscroll-behavior:contain}
+@media (orientation:landscape) and (max-height:520px){#tools{bottom:60px;max-height:calc(100vh - 160px)}}
+</style><style>
+#cont .mq{background:#c98a12}
+#mcq{display:none;position:fixed;inset:0;z-index:30;background:#08233a;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#mcq.open{display:flex}
+#mcq .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #ffffff26}
+#mcq .mb{flex:1;overflow:auto;padding:10px 12px 24px;width:100%;max-width:640px;margin:auto;box-sizing:border-box;touch-action:pan-y pinch-zoom}
+#mcq .mb button{display:block;width:100%;text-align:left;white-space:normal;margin:7px 0;font-size:calc(15px*var(--fs));border-radius:14px}
+#mcq h3{font-size:calc(17px*var(--fs));margin:8px 0 10px}
+#mcq .mn{font-size:12px;opacity:.75;margin:4px 0}
+#mcq button.ok{background:#1f9d55}#mcq button.no{background:#c0392b}
+#mcq .mb button.nx{background:#2b6cb0;text-align:center;margin-top:14px}
+#mcq .fc{background:#ffffff14;border-radius:12px;padding:8px 12px;margin:7px 0;font-size:calc(14px*var(--fs))}
+#mcq .fc b{color:#7ee2a8}
+.card .fb{margin-left:auto}
+</style>
+<style>#mcq button.mapgo{display:block;width:100%;margin:10px 0;padding:14px;border:0;border-radius:14px;background:#c98a12;color:#fff;font:inherit;font-weight:700}</style><style>html,body{overflow:clip;width:100%;overscroll-behavior:none}</style></head><body><div id="load" role="status"><i></i><div>মানচিত্র তৈরি হচ্ছে…</div></div>
+<div id="stage"></div><div id="labels"></div>
+<header><h1 id="title">মানচিত্র লোড হচ্ছে…</h1><input id="q" type="search" placeholder="খুঁজুন: দেশ, নদী, বন্দর, বিষয়…" aria-label="খুঁজুন"><div id="res"></div><nav id="cont"></nav><nav id="nav"></nav></header>
+<footer><div id="side"><button id="font" aria-label="লেখার আকার বদলান">অ+</button><button id="compass" aria-label="ম্যাপ আগের অবস্থায় আনুন"><span>▲</span></button></div><div id="bar"><div id="scale"><div id="km"></div><div id="line"></div></div><div><button id="quiz"><i>❓</i>কুইজ</button> <button id="tour"><i>▶️</i>ট্যুর</button> <button id="spin"><i>🔄</i>ঘোরাও</button> <button id="top"><i>🛰️</i>উপর থেকে</button> <button id="hide"><i>ℹ️</i>তথ্য</button></div></div><button id="grab" aria-label="তথ্য প্যানেল বড় বা ছোট করুন"></button><div id="info"></div></footer>
+<script src="app-1.js"></script>
+<script>( function () {
+
+	// Unlike TrackballControls, it maintains the "up" direction object.up (+Y by default).
+	//
+	//    Orbit - left mouse / touch: one-finger move
+	//    Zoom - middle mouse, or mousewheel / touch: two-finger spread or squish
+	//    Pan - right mouse, or left mouse + ctrl/meta/shiftKey, or arrow keys / touch: two-finger move
+
+	const _changeEvent = {
+		type: 'change'
+	};
+	const _startEvent = {
+		type: 'start'
+	};
+	const _endEvent = {
+		type: 'end'
+	};
+
+	class OrbitControls extends THREE.EventDispatcher {
+
+		constructor( object, domElement ) {
+
+			super();
+			if ( domElement === undefined ) console.warn( 'THREE.OrbitControls: The second parameter "domElement" is now mandatory.' );
+			if ( domElement === document ) console.error( 'THREE.OrbitControls: "document" should not be used as the target "domElement". Please use "renderer.domElement" instead.' );
+			this.object = object;
+			this.domElement = domElement; // Set to false to disable this control
+
+			this.enabled = true; // "target" sets the location of focus, where the object orbits around
+
+			this.target = new THREE.Vector3(); // How far you can dolly in and out ( PerspectiveCamera only )
+
+			this.minDistance = 0;
+			this.maxDistance = Infinity; // How far you can zoom in and out ( OrthographicCamera only )
+
+			this.minZoom = 0;
+			this.maxZoom = Infinity; // How far you can orbit vertically, upper and lower limits.
+			// Range is 0 to Math.PI radians.
+
+			this.minPolarAngle = 0; // radians
+
+			this.maxPolarAngle = Math.PI; // radians
+			// How far you can orbit horizontally, upper and lower limits.
+			// If set, the interval [ min, max ] must be a sub-interval of [ - 2 PI, 2 PI ], with ( max - min < 2 PI )
+
+			this.minAzimuthAngle = - Infinity; // radians
+
+			this.maxAzimuthAngle = Infinity; // radians
+			// Set to true to enable damping (inertia)
+			// If damping is enabled, you must call controls.update() in your animation loop
+
+			this.enableDamping = false;
+			this.dampingFactor = 0.05; // This option actually enables dollying in and out; left as "zoom" for backwards compatibility.
+			// Set to false to disable zooming
+
+			this.enableZoom = true;
+			this.zoomSpeed = 1.0; // Set to false to disable rotating
+
+			this.enableRotate = true;
+			this.rotateSpeed = 1.0; // Set to false to disable panning
+
+			this.enablePan = true;
+			this.panSpeed = 1.0;
+			this.screenSpacePanning = true; // if false, pan orthogonal to world-space direction camera.up
+
+			this.keyPanSpeed = 7.0; // pixels moved per arrow key push
+			// Set to true to automatically rotate around the target
+			// If auto-rotate is enabled, you must call controls.update() in your animation loop
+
+			this.autoRotate = false;
+			this.autoRotateSpeed = 2.0; // 30 seconds per orbit when fps is 60
+			// The four arrow keys
+
+			this.keys = {
+				LEFT: 'ArrowLeft',
+				UP: 'ArrowUp',
+				RIGHT: 'ArrowRight',
+				BOTTOM: 'ArrowDown'
+			}; // Mouse buttons
+
+			this.mouseButtons = {
+				LEFT: THREE.MOUSE.ROTATE,
+				MIDDLE: THREE.MOUSE.DOLLY,
+				RIGHT: THREE.MOUSE.PAN
+			}; // Touch fingers
+
+			this.touches = {
+				ONE: THREE.TOUCH.ROTATE,
+				TWO: THREE.TOUCH.DOLLY_PAN
+			}; // for reset
+
+			this.target0 = this.target.clone();
+			this.position0 = this.object.position.clone();
+			this.zoom0 = this.object.zoom; // the target DOM element for key events
+
+			this._domElementKeyEvents = null; //
+			// public methods
+			//
+
+			this.getPolarAngle = function () {
+
+				return spherical.phi;
+
+			};
+
+			this.getAzimuthalAngle = function () {
+
+				return spherical.theta;
+
+			};
+
+			this.listenToKeyEvents = function ( domElement ) {
+
+				domElement.addEventListener( 'keydown', onKeyDown );
+				this._domElementKeyEvents = domElement;
+
+			};
+
+			this.saveState = function () {
+
+				scope.target0.copy( scope.target );
+				scope.position0.copy( scope.object.position );
+				scope.zoom0 = scope.object.zoom;
+
+			};
+
+			this.reset = function () {
+
+				scope.target.copy( scope.target0 );
+				scope.object.position.copy( scope.position0 );
+				scope.object.zoom = scope.zoom0;
+				scope.object.updateProjectionMatrix();
+				scope.dispatchEvent( _changeEvent );
+				scope.update();
+				state = STATE.NONE;
+
+			}; // this method is exposed, but perhaps it would be better if we can make it private...
+
+
+			this.update = function () {
+
+				const offset = new THREE.Vector3(); // so camera.up is the orbit axis
+
+				const quat = new THREE.Quaternion().setFromUnitVectors( object.up, new THREE.Vector3( 0, 1, 0 ) );
+				const quatInverse = quat.clone().invert();
+				const lastPosition = new THREE.Vector3();
+				const lastQuaternion = new THREE.Quaternion();
+				const twoPI = 2 * Math.PI;
+				return function update() {
+
+					const position = scope.object.position;
+					offset.copy( position ).sub( scope.target ); // rotate offset to "y-axis-is-up" space
+
+					offset.applyQuaternion( quat ); // angle from z-axis around y-axis
+
+					spherical.setFromVector3( offset );
+
+					if ( scope.autoRotate && state === STATE.NONE ) {
+
+						rotateLeft( getAutoRotationAngle() );
+
+					}
+
+					if ( scope.enableDamping ) {
+
+						spherical.theta += sphericalDelta.theta * scope.dampingFactor;
+						spherical.phi += sphericalDelta.phi * scope.dampingFactor;
+
+					} else {
+
+						spherical.theta += sphericalDelta.theta;
+						spherical.phi += sphericalDelta.phi;
+
+					} // restrict theta to be between desired limits
+
+
+					let min = scope.minAzimuthAngle;
+					let max = scope.maxAzimuthAngle;
+
+					if ( isFinite( min ) && isFinite( max ) ) {
+
+						if ( min < - Math.PI ) min += twoPI; else if ( min > Math.PI ) min -= twoPI;
+						if ( max < - Math.PI ) max += twoPI; else if ( max > Math.PI ) max -= twoPI;
+
+						if ( min <= max ) {
+
+							spherical.theta = Math.max( min, Math.min( max, spherical.theta ) );
+
+						} else {
+
+							spherical.theta = spherical.theta > ( min + max ) / 2 ? Math.max( min, spherical.theta ) : Math.min( max, spherical.theta );
+
+						}
+
+					} // restrict phi to be between desired limits
+
+
+					spherical.phi = Math.max( scope.minPolarAngle, Math.min( scope.maxPolarAngle, spherical.phi ) );
+					spherical.makeSafe();
+					spherical.radius *= scale; // restrict radius to be between desired limits
+
+					spherical.radius = Math.max( scope.minDistance, Math.min( scope.maxDistance, spherical.radius ) ); // move target to panned location
+
+					if ( scope.enableDamping === true ) {
+
+						scope.target.addScaledVector( panOffset, scope.dampingFactor );
+
+					} else {
+
+						scope.target.add( panOffset );
+
+					}
+
+					offset.setFromSpherical( spherical ); // rotate offset back to "camera-up-vector-is-up" space
+
+					offset.applyQuaternion( quatInverse );
+					position.copy( scope.target ).add( offset );
+					scope.object.lookAt( scope.target );
+
+					if ( scope.enableDamping === true ) {
+
+						sphericalDelta.theta *= 1 - scope.dampingFactor;
+						sphericalDelta.phi *= 1 - scope.dampingFactor;
+						panOffset.multiplyScalar( 1 - scope.dampingFactor );
+
+					} else {
+
+						sphericalDelta.set( 0, 0, 0 );
+						panOffset.set( 0, 0, 0 );
+
+					}
+
+					scale = 1; // update condition is:
+					// min(camera displacement, camera rotation in radians)^2 > EPS
+					// using small-angle approximation cos(x/2) = 1 - x^2 / 8
+
+					if ( zoomChanged || lastPosition.distanceToSquared( scope.object.position ) > EPS || 8 * ( 1 - lastQuaternion.dot( scope.object.quaternion ) ) > EPS ) {
+
+						scope.dispatchEvent( _changeEvent );
+						lastPosition.copy( scope.object.position );
+						lastQuaternion.copy( scope.object.quaternion );
+						zoomChanged = false;
+						return true;
+
+					}
+
+					return false;
+
+				};
+
+			}();
+
+			this.dispose = function () {
+
+				scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
+				scope.domElement.removeEventListener( 'pointerdown', onPointerDown );
+				scope.domElement.removeEventListener( 'wheel', onMouseWheel );
+				scope.domElement.removeEventListener( 'touchstart', onTouchStart );
+				scope.domElement.removeEventListener( 'touchend', onTouchEnd );
+				scope.domElement.removeEventListener( 'touchmove', onTouchMove );
+				scope.domElement.ownerDocument.removeEventListener( 'pointermove', onPointerMove );
+				scope.domElement.ownerDocument.removeEventListener( 'pointerup', onPointerUp );
+
+				if ( scope._domElementKeyEvents !== null ) {
+
+					scope._domElementKeyEvents.removeEventListener( 'keydown', onKeyDown );
+
+				} //scope.dispatchEvent( { type: 'dispose' } ); // should this be added here?
+
+			}; //
+			// internals
+			//
+
+
+			const scope = this;
+			const STATE = {
+				NONE: - 1,
+				ROTATE: 0,
+				DOLLY: 1,
+				PAN: 2,
+				TOUCH_ROTATE: 3,
+				TOUCH_PAN: 4,
+				TOUCH_DOLLY_PAN: 5,
+				TOUCH_DOLLY_ROTATE: 6
+			};
+			let state = STATE.NONE;
+			const EPS = 0.000001; // current position in spherical coordinates
+
+			const spherical = new THREE.Spherical();
+			const sphericalDelta = new THREE.Spherical();
+			let scale = 1;
+			const panOffset = new THREE.Vector3();
+			let zoomChanged = false;
+			const rotateStart = new THREE.Vector2();
+			const rotateEnd = new THREE.Vector2();
+			const rotateDelta = new THREE.Vector2();
+			const panStart = new THREE.Vector2();
+			const panEnd = new THREE.Vector2();
+			const panDelta = new THREE.Vector2();
+			const dollyStart = new THREE.Vector2();
+			const dollyEnd = new THREE.Vector2();
+			const dollyDelta = new THREE.Vector2();
+
+			function getAutoRotationAngle() {
+
+				return 2 * Math.PI / 60 / 60 * scope.autoRotateSpeed;
+
+			}
+
+			function getZoomScale() {
+
+				return Math.pow( 0.95, scope.zoomSpeed );
+
+			}
+
+			function rotateLeft( angle ) {
+
+				sphericalDelta.theta -= angle;
+
+			}
+
+			function rotateUp( angle ) {
+
+				sphericalDelta.phi -= angle;
+
+			}
+
+			const panLeft = function () {
+
+				const v = new THREE.Vector3();
+				return function panLeft( distance, objectMatrix ) {
+
+					v.setFromMatrixColumn( objectMatrix, 0 ); // get X column of objectMatrix
+
+					v.multiplyScalar( - distance );
+					panOffset.add( v );
+
+				};
+
+			}();
+
+			const panUp = function () {
+
+				const v = new THREE.Vector3();
+				return function panUp( distance, objectMatrix ) {
+
+					if ( scope.screenSpacePanning === true ) {
+
+						v.setFromMatrixColumn( objectMatrix, 1 );
+
+					} else {
+
+						v.setFromMatrixColumn( objectMatrix, 0 );
+						v.crossVectors( scope.object.up, v );
+
+					}
+
+					v.multiplyScalar( distance );
+					panOffset.add( v );
+
+				};
+
+			}(); // deltaX and deltaY are in pixels; right and down are positive
+
+
+			const pan = function () {
+
+				const offset = new THREE.Vector3();
+				return function pan( deltaX, deltaY ) {
+
+					const element = scope.domElement;
+
+					if ( scope.object.isPerspectiveCamera ) {
+
+						// perspective
+						const position = scope.object.position;
+						offset.copy( position ).sub( scope.target );
+						let targetDistance = offset.length(); // half of the fov is center to top of screen
+
+						targetDistance *= Math.tan( scope.object.fov / 2 * Math.PI / 180.0 ); // we use only clientHeight here so aspect ratio does not distort speed
+
+						panLeft( 2 * deltaX * targetDistance / element.clientHeight, scope.object.matrix );
+						panUp( 2 * deltaY * targetDistance / element.clientHeight, scope.object.matrix );
+
+					} else if ( scope.object.isOrthographicCamera ) {
+
+						// orthographic
+						panLeft( deltaX * ( scope.object.right - scope.object.left ) / scope.object.zoom / element.clientWidth, scope.object.matrix );
+						panUp( deltaY * ( scope.object.top - scope.object.bottom ) / scope.object.zoom / element.clientHeight, scope.object.matrix );
+
+					} else {
+
+						// camera neither orthographic nor perspective
+						console.warn( 'WARNING: OrbitControls.js encountered an unknown camera type - pan disabled.' );
+						scope.enablePan = false;
+
+					}
+
+				};
+
+			}();
+
+			function dollyOut( dollyScale ) {
+
+				if ( scope.object.isPerspectiveCamera ) {
+
+					scale /= dollyScale;
+
+				} else if ( scope.object.isOrthographicCamera ) {
+
+					scope.object.zoom = Math.max( scope.minZoom, Math.min( scope.maxZoom, scope.object.zoom * dollyScale ) );
+					scope.object.updateProjectionMatrix();
+					zoomChanged = true;
+
+				} else {
+
+					console.warn( 'WARNING: OrbitControls.js encountered an unknown camera type - dolly/zoom disabled.' );
+					scope.enableZoom = false;
+
+				}
+
+			}
+
+			function dollyIn( dollyScale ) {
+
+				if ( scope.object.isPerspectiveCamera ) {
+
+					scale *= dollyScale;
+
+				} else if ( scope.object.isOrthographicCamera ) {
+
+					scope.object.zoom = Math.max( scope.minZoom, Math.min( scope.maxZoom, scope.object.zoom / dollyScale ) );
+					scope.object.updateProjectionMatrix();
+					zoomChanged = true;
+
+				} else {
+
+					console.warn( 'WARNING: OrbitControls.js encountered an unknown camera type - dolly/zoom disabled.' );
+					scope.enableZoom = false;
+
+				}
+
+			} //
+			// event callbacks - update the object state
+			//
+
+
+			function handleMouseDownRotate( event ) {
+
+				rotateStart.set( event.clientX, event.clientY );
+
+			}
+
+			function handleMouseDownDolly( event ) {
+
+				dollyStart.set( event.clientX, event.clientY );
+
+			}
+
+			function handleMouseDownPan( event ) {
+
+				panStart.set( event.clientX, event.clientY );
+
+			}
+
+			function handleMouseMoveRotate( event ) {
+
+				rotateEnd.set( event.clientX, event.clientY );
+				rotateDelta.subVectors( rotateEnd, rotateStart ).multiplyScalar( scope.rotateSpeed );
+				const element = scope.domElement;
+				rotateLeft( 2 * Math.PI * rotateDelta.x / element.clientHeight ); // yes, height
+
+				rotateUp( 2 * Math.PI * rotateDelta.y / element.clientHeight );
+				rotateStart.copy( rotateEnd );
+				scope.update();
+
+			}
+
+			function handleMouseMoveDolly( event ) {
+
+				dollyEnd.set( event.clientX, event.clientY );
+				dollyDelta.subVectors( dollyEnd, dollyStart );
+
+				if ( dollyDelta.y > 0 ) {
+
+					dollyOut( getZoomScale() );
+
+				} else if ( dollyDelta.y < 0 ) {
+
+					dollyIn( getZoomScale() );
+
+				}
+
+				dollyStart.copy( dollyEnd );
+				scope.update();
+
+			}
+
+			function handleMouseMovePan( event ) {
+
+				panEnd.set( event.clientX, event.clientY );
+				panDelta.subVectors( panEnd, panStart ).multiplyScalar( scope.panSpeed );
+				pan( panDelta.x, panDelta.y );
+				panStart.copy( panEnd );
+				scope.update();
+
+			}
+
+			function handleMouseUp( ) { // no-op
+			}
+
+			function handleMouseWheel( event ) {
+
+				if ( event.deltaY < 0 ) {
+
+					dollyIn( getZoomScale() );
+
+				} else if ( event.deltaY > 0 ) {
+
+					dollyOut( getZoomScale() );
+
+				}
+
+				scope.update();
+
+			}
+
+			function handleKeyDown( event ) {
+
+				let needsUpdate = false;
+
+				switch ( event.code ) {
+
+					case scope.keys.UP:
+						pan( 0, scope.keyPanSpeed );
+						needsUpdate = true;
+						break;
+
+					case scope.keys.BOTTOM:
+						pan( 0, - scope.keyPanSpeed );
+						needsUpdate = true;
+						break;
+
+					case scope.keys.LEFT:
+						pan( scope.keyPanSpeed, 0 );
+						needsUpdate = true;
+						break;
+
+					case scope.keys.RIGHT:
+						pan( - scope.keyPanSpeed, 0 );
+						needsUpdate = true;
+						break;
+
+				}
+
+				if ( needsUpdate ) {
+
+					// prevent the browser from scrolling on cursor keys
+					event.preventDefault();
+					scope.update();
+
+				}
+
+			}
+
+			function handleTouchStartRotate( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					rotateStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					rotateStart.set( x, y );
+
+				}
+
+			}
+
+			function handleTouchStartPan( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					panStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					panStart.set( x, y );
+
+				}
+
+			}
+
+			function handleTouchStartDolly( event ) {
+
+				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
+				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
+				const distance = Math.sqrt( dx * dx + dy * dy );
+				dollyStart.set( 0, distance );
+
+			}
+
+			function handleTouchStartDollyPan( event ) {
+
+				if ( scope.enableZoom ) handleTouchStartDolly( event );
+				if ( scope.enablePan ) handleTouchStartPan( event );
+
+			}
+
+			function handleTouchStartDollyRotate( event ) {
+
+				if ( scope.enableZoom ) handleTouchStartDolly( event );
+				if ( scope.enableRotate ) handleTouchStartRotate( event );
+
+			}
+
+			function handleTouchMoveRotate( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					rotateEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					rotateEnd.set( x, y );
+
+				}
+
+				rotateDelta.subVectors( rotateEnd, rotateStart ).multiplyScalar( scope.rotateSpeed );
+				const element = scope.domElement;
+				rotateLeft( 2 * Math.PI * rotateDelta.x / element.clientHeight ); // yes, height
+
+				rotateUp( 2 * Math.PI * rotateDelta.y / element.clientHeight );
+				rotateStart.copy( rotateEnd );
+
+			}
+
+			function handleTouchMovePan( event ) {
+
+				if ( event.touches.length == 1 ) {
+
+					panEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+
+				} else {
+
+					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
+					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					panEnd.set( x, y );
+
+				}
+
+				panDelta.subVectors( panEnd, panStart ).multiplyScalar( scope.panSpeed );
+				pan( panDelta.x, panDelta.y );
+				panStart.copy( panEnd );
+
+			}
+
+			function handleTouchMoveDolly( event ) {
+
+				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
+				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
+				const distance = Math.sqrt( dx * dx + dy * dy );
+				dollyEnd.set( 0, distance );
+				dollyDelta.set( 0, Math.pow( dollyEnd.y / dollyStart.y, scope.zoomSpeed ) );
+				dollyOut( dollyDelta.y );
+				dollyStart.copy( dollyEnd );
+
+			}
+
+			function handleTouchMoveDollyPan( event ) {
+
+				if ( scope.enableZoom ) handleTouchMoveDolly( event );
+				if ( scope.enablePan ) handleTouchMovePan( event );
+
+			}
+
+			function handleTouchMoveDollyRotate( event ) {
+
+				if ( scope.enableZoom ) handleTouchMoveDolly( event );
+				if ( scope.enableRotate ) handleTouchMoveRotate( event );
+
+			}
+
+			function handleTouchEnd( ) { // no-op
+			} //
+			// event handlers - FSM: listen for events and reset state
+			//
+
+
+			function onPointerDown( event ) {
+
+				if ( scope.enabled === false ) return;
+
+				switch ( event.pointerType ) {
+
+					case 'mouse':
+					case 'pen':
+						onMouseDown( event );
+						break;
+        // TODO touch
+
+				}
+
+			}
+
+			function onPointerMove( event ) {
+
+				if ( scope.enabled === false ) return;
+
+				switch ( event.pointerType ) {
+
+					case 'mouse':
+					case 'pen':
+						onMouseMove( event );
+						break;
+        // TODO touch
+
+				}
+
+			}
+
+			function onPointerUp( event ) {
+
+				switch ( event.pointerType ) {
+
+					case 'mouse':
+					case 'pen':
+						onMouseUp( event );
+						break;
+        // TODO touch
+
+				}
+
+			}
+
+			function onMouseDown( event ) {
+
+				// Prevent the browser from scrolling.
+				event.preventDefault(); // Manually set the focus since calling preventDefault above
+				// prevents the browser from setting it automatically.
+
+				scope.domElement.focus ? scope.domElement.focus() : window.focus();
+				let mouseAction;
+
+				switch ( event.button ) {
+
+					case 0:
+						mouseAction = scope.mouseButtons.LEFT;
+						break;
+
+					case 1:
+						mouseAction = scope.mouseButtons.MIDDLE;
+						break;
+
+					case 2:
+						mouseAction = scope.mouseButtons.RIGHT;
+						break;
+
+					default:
+						mouseAction = - 1;
+
+				}
+
+				switch ( mouseAction ) {
+
+					case THREE.MOUSE.DOLLY:
+						if ( scope.enableZoom === false ) return;
+						handleMouseDownDolly( event );
+						state = STATE.DOLLY;
+						break;
+
+					case THREE.MOUSE.ROTATE:
+						if ( event.ctrlKey || event.metaKey || event.shiftKey ) {
+
+							if ( scope.enablePan === false ) return;
+							handleMouseDownPan( event );
+							state = STATE.PAN;
+
+						} else {
+
+							if ( scope.enableRotate === false ) return;
+							handleMouseDownRotate( event );
+							state = STATE.ROTATE;
+
+						}
+
+						break;
+
+					case THREE.MOUSE.PAN:
+						if ( event.ctrlKey || event.metaKey || event.shiftKey ) {
+
+							if ( scope.enableRotate === false ) return;
+							handleMouseDownRotate( event );
+							state = STATE.ROTATE;
+
+						} else {
+
+							if ( scope.enablePan === false ) return;
+							handleMouseDownPan( event );
+							state = STATE.PAN;
+
+						}
+
+						break;
+
+					default:
+						state = STATE.NONE;
+
+				}
+
+				if ( state !== STATE.NONE ) {
+
+					scope.domElement.ownerDocument.addEventListener( 'pointermove', onPointerMove );
+					scope.domElement.ownerDocument.addEventListener( 'pointerup', onPointerUp );
+					scope.dispatchEvent( _startEvent );
+
+				}
+
+			}
+
+			function onMouseMove( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault();
+
+				switch ( state ) {
+
+					case STATE.ROTATE:
+						if ( scope.enableRotate === false ) return;
+						handleMouseMoveRotate( event );
+						break;
+
+					case STATE.DOLLY:
+						if ( scope.enableZoom === false ) return;
+						handleMouseMoveDolly( event );
+						break;
+
+					case STATE.PAN:
+						if ( scope.enablePan === false ) return;
+						handleMouseMovePan( event );
+						break;
+
+				}
+
+			}
+
+			function onMouseUp( event ) {
+
+				scope.domElement.ownerDocument.removeEventListener( 'pointermove', onPointerMove );
+				scope.domElement.ownerDocument.removeEventListener( 'pointerup', onPointerUp );
+				if ( scope.enabled === false ) return;
+				handleMouseUp( event );
+				scope.dispatchEvent( _endEvent );
+				state = STATE.NONE;
+
+			}
+
+			function onMouseWheel( event ) {
+
+				if ( scope.enabled === false || scope.enableZoom === false || state !== STATE.NONE && state !== STATE.ROTATE ) return;
+				event.preventDefault();
+				scope.dispatchEvent( _startEvent );
+				handleMouseWheel( event );
+				scope.dispatchEvent( _endEvent );
+
+			}
+
+			function onKeyDown( event ) {
+
+				if ( scope.enabled === false || scope.enablePan === false ) return;
+				handleKeyDown( event );
+
+			}
+
+			function onTouchStart( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault(); // prevent scrolling
+
+				switch ( event.touches.length ) {
+
+					case 1:
+						switch ( scope.touches.ONE ) {
+
+							case THREE.TOUCH.ROTATE:
+								if ( scope.enableRotate === false ) return;
+								handleTouchStartRotate( event );
+								state = STATE.TOUCH_ROTATE;
+								break;
+
+							case THREE.TOUCH.PAN:
+								if ( scope.enablePan === false ) return;
+								handleTouchStartPan( event );
+								state = STATE.TOUCH_PAN;
+								break;
+
+							default:
+								state = STATE.NONE;
+
+						}
+
+						break;
+
+					case 2:
+						switch ( scope.touches.TWO ) {
+
+							case THREE.TOUCH.DOLLY_PAN:
+								if ( scope.enableZoom === false && scope.enablePan === false ) return;
+								handleTouchStartDollyPan( event );
+								state = STATE.TOUCH_DOLLY_PAN;
+								break;
+
+							case THREE.TOUCH.DOLLY_ROTATE:
+								if ( scope.enableZoom === false && scope.enableRotate === false ) return;
+								handleTouchStartDollyRotate( event );
+								state = STATE.TOUCH_DOLLY_ROTATE;
+								break;
+
+							default:
+								state = STATE.NONE;
+
+						}
+
+						break;
+
+					default:
+						state = STATE.NONE;
+
+				}
+
+				if ( state !== STATE.NONE ) {
+
+					scope.dispatchEvent( _startEvent );
+
+				}
+
+			}
+
+			function onTouchMove( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault(); // prevent scrolling
+
+				switch ( state ) {
+
+					case STATE.TOUCH_ROTATE:
+						if ( scope.enableRotate === false ) return;
+						handleTouchMoveRotate( event );
+						scope.update();
+						break;
+
+					case STATE.TOUCH_PAN:
+						if ( scope.enablePan === false ) return;
+						handleTouchMovePan( event );
+						scope.update();
+						break;
+
+					case STATE.TOUCH_DOLLY_PAN:
+						if ( scope.enableZoom === false && scope.enablePan === false ) return;
+						handleTouchMoveDollyPan( event );
+						scope.update();
+						break;
+
+					case STATE.TOUCH_DOLLY_ROTATE:
+						if ( scope.enableZoom === false && scope.enableRotate === false ) return;
+						handleTouchMoveDollyRotate( event );
+						scope.update();
+						break;
+
+					default:
+						state = STATE.NONE;
+
+				}
+
+			}
+
+			function onTouchEnd( event ) {
+
+				if ( scope.enabled === false ) return;
+				handleTouchEnd( event );
+				scope.dispatchEvent( _endEvent );
+				state = STATE.NONE;
+
+			}
+
+			function onContextMenu( event ) {
+
+				if ( scope.enabled === false ) return;
+				event.preventDefault();
+
+			} //
+
+
+			scope.domElement.addEventListener( 'contextmenu', onContextMenu );
+			scope.domElement.addEventListener( 'pointerdown', onPointerDown );
+			scope.domElement.addEventListener( 'wheel', onMouseWheel, {
+				passive: false
+			} );
+			scope.domElement.addEventListener( 'touchstart', onTouchStart, {
+				passive: false
+			} );
+			scope.domElement.addEventListener( 'touchend', onTouchEnd );
+			scope.domElement.addEventListener( 'touchmove', onTouchMove, {
+				passive: false
+			} ); // force an update at start
+
+			this.update();
+
+		}
+
+	} // This set of controls performs orbiting, dollying (zooming), and panning.
+	// Unlike TrackballControls, it maintains the "up" direction object.up (+Y by default).
+	// This is very similar to OrbitControls, another set of touch behavior
+	//
+	//    Orbit - right mouse, or left mouse + ctrl/meta/shiftKey / touch: two-finger rotate
+	//    Zoom - middle mouse, or mousewheel / touch: two-finger spread or squish
+	//    Pan - left mouse, or arrow keys / touch: one-finger move
+
+
+	class MapControls extends OrbitControls {
+
+		constructor( object, domElement ) {
+
+			super( object, domElement );
+			this.screenSpacePanning = false; // pan orthogonal to world-space direction camera.up
+
+			this.mouseButtons.LEFT = THREE.MOUSE.PAN;
+			this.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+			this.touches.ONE = THREE.TOUCH.PAN;
+			this.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+
+		}
+
+	}
+
+	THREE.MapControls = MapControls;
+	THREE.OrbitControls = OrbitControls;
+
+} )();
+
+</script>
+<script src="app-2.js"></script>
+<script src="app-3.js"></script>
+<script src="app-4.js"></script>
+<script src="app-5.js"></script>
+<script src="rivers-world.js"></script><script src="app-6.js"></script>
+<script src="mcq-data.js"></script>
+<script src="mcq.js"></script>
+<script src="pro.js"></script>
+<script src="book59.js"></script><script src="fixes.js"></script>
+<script src="layers.js"></script>
+<script src="book.js"></script>
+<script src="globe3d.js"></script>
+<script src="landform3d.js"></script>
+<script src="mapstudy3d.js"></script>
+<script src="earthsys3d.js"></script>
+<script src="rivers.js"></script>
+<script src="rivers3d.js"></script>
+<script src="people.js"></script>
+<script src="people3d.js"></script>
+<script src="history.js"></script>
+<script src="history3d.js"></script>
+<script src="pins.js"></script>
+<script src="liberation3d.js"></script>
+<script src="transport3d.js"></script>
+<script src="hub.js"></script>
+<style>#side button{opacity:.7}</style>
+<script>
+(()=>{const g=document.getElementById('grab'),i=document.getElementById('info');if(!g)return;
+const snaps=()=>[.14,.34,.56].map(f=>Math.round(innerHeight*f)),set=h=>i.style.setProperty('--h',h+'px');let y,h0,h,moved,at=0;
+g.onpointerdown=e=>{y=e.clientY;h=h0=i.offsetHeight;moved=false;g.setPointerCapture(e.pointerId);i.style.transition='none'};
+g.onpointermove=e=>{if(y==null)return;const d=y-e.clientY;if(Math.abs(d)>8)moved=true;if(moved){h=Math.max(44,Math.min(innerHeight*.6,h0+d));set(h)}};
+g.onpointerup=g.onpointercancel=()=>{if(y==null)return;y=null;i.style.transition='';if(moved){const s=snaps(),d=h-h0;at=s.reduce((b,v,n)=>Math.abs(v-h)<Math.abs(s[b]-h)?n:b,0);if(Math.abs(d)>30&&Math.abs(s[at]-h0)<20)at=Math.max(0,Math.min(2,at+Math.sign(d)));set(s[at])}};
+g.onclick=()=>{if(moved){moved=false;return}at=(at+1)%3;set(snaps()[at])};
+let w=innerWidth>innerHeight;addEventListener('resize',()=>{const n=innerWidth>innerHeight;if(n!==w){w=n;at=0;i.style.removeProperty('--h')}});
+})();
+</script>
+<script>[['〰️','নদীর গতিপথ চালু/বন্ধ',function(){window.riverToggle&&window.riverToggle()}]].forEach(function(a){var b=document.createElement('button');b.textContent=a[0];b.title=a[1];b.onclick=a[2];document.getElementById('side').appendChild(b)});</script> <script src="search.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<style>body footer #side{display:none!important}
+body footer #side.open{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;position:absolute!important;left:8px!important;right:8px!important;top:auto!important;bottom:calc(100% + 56px)!important;height:auto!important;max-height:70vh!important;overflow-y:auto;padding:6px;background:#08233af5;border-radius:16px;z-index:25}
+body footer #side.open button{display:flex!important;align-items:center;gap:8px;width:auto!important;height:auto!important;min-height:36px!important;padding:2px 8px!important;border-radius:10px!important;opacity:1!important;font-size:16px!important;text-align:left;white-space:normal}
+body footer #side.open button::after{content:attr(data-name);font-size:11px;line-height:1.2}
+#mbtn{position:absolute;right:8px;bottom:calc(100% + 6px);min-height:42px;padding:8px 16px;border-radius:21px;background:#0b6b57;border:1px solid #ffffff66;color:#fff;font:inherit;font-weight:700;z-index:26}</style><script>(function(){var s=document.getElementById('side'),b=document.createElement('button');b.id='mbtn';b.textContent='☰ মেনু';s.parentNode.appendChild(b);
+var names={font:'লেখার আকার',compass:'ম্যাপ আগের অবস্থায়',more:'আরও টুল'};
+function set(o){s.classList.toggle('open',o);b.textContent=o?'✕ বন্ধ':'☰ মেনু';[].forEach.call(s.querySelectorAll('button'),function(x){x.dataset.name=names[x.id]||x.title||x.getAttribute('aria-label')||''})}
+b.onclick=function(e){e.stopPropagation();set(!s.classList.contains('open'))};
+s.addEventListener('click',function(e){if(e.target.closest('button'))set(false)})})();</script></body></html>
