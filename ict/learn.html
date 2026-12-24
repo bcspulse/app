@@ -1,0 +1,32 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>শেখার ধারা</title><link rel="stylesheet" href="font.css">
+<style>:root{--bg:#0b1d36;--b:#163255;--ink:#eef5ff;--line:#46648f}:root[data-theme=light]{--bg:#f2f6fd;--b:#dbe6f8;--ink:#10233c;--line:#9db0cc}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Hind Siliguri',sans-serif}main{max-width:460px;margin:auto;padding:12px}
+button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--b);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
+button.ok{background:#067a4f;color:#fff}button.no{background:#b4232a;color:#fff}table{width:100%;border-collapse:collapse;text-align:center}td,th{border:1px solid var(--line)}</style></head><body><main id="m"></main><script>
+const L=[
+['OR','যেকোনো ইনপুট 1 হলে আউটপুট 1। Y = A+B',(a,b)=>a|b,[['A=0, B=1 হলে OR?','1','0','10'],['OR-এর আউটপুট 0 কখন?','সব ইনপুট 0','যেকোনো একটি 0','সব ইনপুট 1'],['OR-এর রাশি?','A+B','A.B','A⊕B']]],
+['AND','সব ইনপুট 1 হলে তবেই আউটপুট 1। Y = A.B',(a,b)=>a&b,[['A=1, B=0 হলে AND?','0','1','10'],['AND-এর আউটপুট 1 কখন?','সব ইনপুট 1','যেকোনো একটি 1','সব ইনপুট 0'],['AND-এর রাশি?','A.B','A+B','A′']]],
+['NOT','একটি ইনপুট, আউটপুট তার উল্টো। Y = A′',a=>1-a,[['A=0 হলে NOT?','1','0','A'],['NOT-এর ইনপুট কয়টি?','১','২','৩'],['(A′)′ = ?','A','A′','1']]],
+['NOR','OR-এর উল্টো। সব ইনপুট 0 হলে 1।',(a,b)=>1-(a|b),[['A=0, B=0 হলে NOR?','1','0','10'],['A=1, B=0 হলে NOR?','0','1','A'],['NOR-এর রাশি?','(A+B)′','(A.B)′','A+B']]],
+['NAND','AND-এর উল্টো। সব ইনপুট 1 হলে 0।',(a,b)=>1-(a&b),[['A=1, B=1 হলে NAND?','0','1','10'],['A=0, B=1 হলে NAND?','1','0','B′'],['NAND-এর রাশি?','(A.B)′','(A+B)′','A.B']]],
+['XOR','ইনপুট আলাদা হলে 1।',(a,b)=>a^b,[['A=1, B=1 হলে XOR?','0','1','10'],['A=1, B=0 হলে XOR?','1','0','11'],['XOR-এর রাশি?','A′B+AB′','AB+A′B′','A+B']]],
+['XNOR','ইনপুট সমান হলে 1।',(a,b)=>1-(a^b),[['A=0, B=0 হলে XNOR?','1','0','10'],['A=0, B=1 হলে XNOR?','0','1','B'],['XNOR কার উল্টো?','XOR','OR','AND']]],
+['সার্বজনীন গেট','NAND বা NOR, যেকোনো একটি দিয়েই সব গেট বানানো যায়।',0,[['কোন দুটি সার্বজনীন?','NAND ও NOR','AND ও OR','XOR ও XNOR'],['NAND দিয়ে AND বানাতে কয়টি লাগে?','২','১','৩'],['NAND দিয়ে OR বানাতে কয়টি লাগে?','৩','২','৪']]],
+['বাস টপোলজি','সব কম্পিউটার একটি মূল তারে যুক্ত। মূল তার নষ্ট হলে পুরো নেটওয়ার্ক অচল।',0,[['বাসে সবাই কোথায় যুক্ত?','একটি মূল তারে','একটি সুইচে','পরস্পরের সাথে'],['মূল তার কাটলে?','নেটওয়ার্ক অচল','শুধু একটি PC অচল','কিছু হয় না'],['বাসে তার কেমন লাগে?','কম','সবচেয়ে বেশি','লাগে না']]],
+['রিং টপোলজি','প্রতিটি কম্পিউটার দুই পাশের দুটির সাথে যুক্ত হয়ে বৃত্ত তৈরি করে।',0,[['রিং-এ প্রতিটি PC-র সংযোগ কয়টি?','২','১','n−1'],['রিং দেখতে কেমন?','বৃত্ত','গাছ','একটি সরল তার'],['৫টি PC-র রিং-এ সংযোগ?','৫','৪','১০']]],
+['স্টার টপোলজি','সব কম্পিউটার একটি হাব বা সুইচে যুক্ত। কেন্দ্র নষ্ট হলে সব অচল।',0,[['স্টারের কেন্দ্রে কী থাকে?','হাব বা সুইচ','মূল তার','কিছু না'],['একটি PC-র তার কাটলে?','শুধু সেটি বিচ্ছিন্ন','সব অচল','কেন্দ্র নষ্ট'],['প্রাপকের কাছেই ডেটা পাঠায় কে?','সুইচ','হাব','তার']]],
+['ট্রি টপোলজি','একাধিক স্টার ধাপে ধাপে শাখার মতো যুক্ত।',0,[['ট্রি দেখতে কেমন?','শাখা-প্রশাখা','বৃত্ত','জাল'],['ট্রি কিসের সম্প্রসারণ?','স্টার','রিং','মেশ'],['মূল হাব নষ্ট হলে শাখাগুলো?','পরস্পর বিচ্ছিন্ন','আগের মতো চলে','রিং হয়ে যায়']]],
+['মেশ টপোলজি','প্রতিটি কম্পিউটার অন্য সবার সাথে যুক্ত। সংযোগ = n(n−1)/2',0,[['৫টি PC-র মেশে সংযোগ?','১০','৫','২০'],['মেশের সুবিধা?','বিকল্প পথ থাকে','তার কম','খরচ কম'],['মেশে প্রতিটি PC-র সংযোগ?','n−1','২','১']]],
+['হাইব্রিড টপোলজি','দুই বা ততোধিক ভিন্ন টপোলজি মিলে তৈরি।',0,[['হাইব্রিড কী?','ভিন্ন টপোলজির মিশ্রণ','শুধু স্টার','তারহীন রিং'],['স্টার + বাস মিলে?','হাইব্রিড','মেশ','রিং'],['বড় প্রতিষ্ঠানে কোনটি নমনীয়?','হাইব্রিড','শুধু বাস','শুধু রিং']]]];
+let done=[];try{const d=JSON.parse(localStorage.getItem('learn'));if(Array.isArray(d))done=d}catch(e){}
+const m=document.getElementById('m');
+function add(t,x,f){const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;m.append(e);return e}
+function list(){m.innerHTML='';add('h2',`শেখার ধারা: ${done.length}/${L.length}`);L.forEach((l,i)=>add('button',(done.includes(i)?'✅ ':(i+1)+'. ')+l[0],()=>open_(i)));scrollTo(0,0)}
+function open_(i){const[n,say,f,qs]=L[i];m.innerHTML='';add('button','← সব অধ্যায়',list);add('h2',n);add('p',say);
+if(f){const one=f.length==1,t=add('table','');t.innerHTML=`<tr><th>A</th>${one?'':'<th>B</th>'}<th>Y</th></tr>`+(one?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]]).map(r=>`<tr>${[...r,f(...r)].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
+add('p',i<8?'নিজে চালাতে হোম থেকে ডিজিটাল লজিক খুলুন।':'নিজে বানাতে হোম থেকে টপোলজি বানান খুলুন।');
+let left=qs.length,right=0;const res=document.createElement('p');
+qs.forEach(q=>{add('h3',q[0]);const bs=q.slice(1).sort(()=>Math.random()-.5).map(a=>add('button',a,()=>{if(bs[0].disabled)return;bs.forEach(b=>{b.disabled=true;if(b.textContent==q[1])b.className='ok'});const e=bs.find(b=>b.textContent==a);if(a==q[1])right++;else e.className='no';
+if(!--left){if(right==qs.length){if(!done.includes(i))done.push(i);try{localStorage.setItem('learn',JSON.stringify(done))}catch(x){}res.textContent='🎉 শেখা হয়েছে!'}else res.textContent=`${right}/${qs.length} ঠিক। পড়ে আবার চেষ্টা করুন।`}}))});m.append(res);scrollTo(0,0)}
+list();
+</script></body></html>
