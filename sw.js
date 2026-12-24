@@ -1,8 +1,8 @@
-var C = 'examPulse-v65s';
+var C = 'examPulse-v65t';
 var H = 'ep-heavy-v1'; // change only when an OCR/PDF file itself changes
 var HEAVY = ['./pdf_min.js', './pdf_worker_min.js', './tesseract.min.js', './worker.min.js', './tesseract-core-simd.wasm.js', './tesseract-core.wasm.js', './ben.traineddata', './eng.traineddata'];
 function warm() { return caches.open(H).then(function (c) { return Promise.all(HEAVY.map(function (u) { return c.match(u).then(function (m) { return m || c.add(u).catch(function () {}); }); })); }); }
-var CORE = ['./science/index.html','./science/app.js','./science/models.js','./ict/three.min.js','./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './book.html', './jobs.html', './map.html', './news.html', './backup.html', './library.html'];
+var CORE = ['./science/index.html','./science/app.js','./science/models.js','./science/models2.js','./ict/three.min.js','./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './book.html', './jobs.html', './map.html', './news.html', './backup.html', './library.html'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
