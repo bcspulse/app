@@ -21,6 +21,8 @@ button{width:100%;border:0;border-radius:12px;padding:14px;background:#2563eb;co
 <script>
 const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
 const NAMES=['ep', 'epaudio', 'epbooks'];
+const noPin=s=>{try{const c=JSON.parse(s);delete c.pin;delete c.rq;delete c.rh;return JSON.stringify(c)}catch(e){return '{}'}};
+const keepPin=s=>{const n=JSON.parse(noPin(s));let o={};try{o=JSON.parse(localStorage.getItem('cfg')||'{}')}catch(e){}for(const k of ['pin','rq','rh'])if(o[k]!==undefined)n[k]=o[k];return JSON.stringify(n)};
 const secret=k=>/tok|^ep_g|^gd_exp/i.test(k); // লগইন টোকেন ব্যাকআপে যায় না
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 
@@ -77,7 +79,7 @@ async function writeDB(d){
 }
 $('save').onclick=async()=>{
  try{say('⏳ ব্যাকআপ তৈরি হচ্ছে…');
-  const local={};Object.keys(localStorage).filter(k=>!secret(k)).forEach(k=>local[k]=localStorage.getItem(k));
+  const local={};Object.keys(localStorage).filter(k=>!secret(k)).forEach(k=>local[k]=k==='cfg'?noPin(localStorage.getItem(k)):localStorage.getItem(k));
   const dbs=[];for(const n of await names()){const d=await readDB(n);if(d)dbs.push(d)}
   const blob=new Blob([JSON.stringify({app:'bcs-pulse-full',v:1,local,dbs})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bcs-pulse-full-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();
@@ -91,7 +93,7 @@ $('file').onchange=async e=>{
   if(!confirm('ব্যাকআপের তথ্য এখনকার তথ্যের ওপর বসবে। চালিয়ে যাবেন?'))return;
   say('⏳ ফেরানো হচ্ছে…');
   for(const d of data.dbs)await writeDB(d);
-  for(const [k,v] of Object.entries(data.local))if(!secret(k))localStorage.setItem(k,v);
+  for(const [k,v] of Object.entries(data.local))if(!secret(k))localStorage.setItem(k,k==='cfg'?keepPin(v):v);
   say('✔ সব ফেরানো হয়েছে। অ্যাপটি বন্ধ করে আবার খুলুন।');
  }catch(err){say('✖ '+(err&&err.message||err))}
  finally{e.target.value=''}
