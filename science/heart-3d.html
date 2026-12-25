@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D হৃৎপিণ্ড</title>
+<style>*{box-sizing:border-box;margin:0}body{font-family:'Noto Sans Bengali',sans-serif;background:#10161f;color:#eef2f7;height:100dvh;display:flex;flex-direction:column}
+#s{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}canvas{width:100%;height:100%}
+#s span{position:absolute;transform:translate(-50%,-50%);font-size:12px;background:#10161fd0;border:1px solid #ffffff55;border-radius:6px;padding:1px 6px;white-space:nowrap}
+p{padding:8px 12px;font-size:14px;line-height:1.5;min-height:64px}div.f{display:flex;gap:8px;padding:0 12px 12px}
+button{font:inherit;color:inherit;background:#26344a;border:0;border-radius:8px;padding:8px 14px}</style></head><body><a href="physiology.html" style="color:#9cc4ff;padding:8px 12px 0">← Physiology</a>
+<div id="s"><canvas id="c"></canvas></div>
+<p id="d">আঙুল দিয়ে ঘোরান, দুই আঙুলে জুম করুন। কোনো নাম চাপলে তার কাজ দেখাবে।</p>
+<div class="f"><button id="a">থামান</button><button id="b">নাম লুকান</button><button id="r">সোজা করুন</button></div>
+<script id="fs" type="x">
+precision highp float;
+uniform vec2 res,rot;uniform float D,va,vv;
+float sm(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float cap(vec3 p,vec3 a,vec3 b,float r,float s){vec3 q=p-a,d=b-a;float h=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*h)-mix(r,s,h);}
+void add(inout vec2 m,float d,float id){if(d<m.x)m=vec2(d,id);}
+vec2 map(vec3 p){
+ float kv=1.-.09*vv,ka=1.-.11*va;
+ float h=sm(cap(p,vec3(.14,.14,-.06),vec3(.42,-.86,.1),.56*kv,.09),cap(p,vec3(-.26,.05,.13),vec3(.3,-.74,.2),.46*kv,.08),.16);
+ h=sm(h,length(p-vec3(-.53,.36,0.))-.35*ka,.1);
+ h=sm(h,length(p-vec3(.3,.46,-.32))-.33*ka,.12);
+ h=sm(h,cap(p,vec3(.45,.4,-.05),vec3(.56,.3,.24),.16*ka,.07),.05);
+ h=sm(h,cap(p,vec3(-.5,.48,.14),vec3(-.2,.56,.33),.17*ka,.07),.05);
+ vec2 m=vec2(h,0.);
+ float a=cap(p,vec3(-.02,.25,-.06),vec3(-.14,.94,-.02),.18,.17);
+ a=min(a,cap(p,vec3(-.14,.94,-.02),vec3(.04,1.21,-.11),.17,.17));
+ a=min(a,cap(p,vec3(.04,1.21,-.11),vec3(.33,1.14,-.3),.17,.16));
+ a=min(a,cap(p,vec3(.33,1.14,-.3),vec3(.4,.6,-.55),.16,.15));
+ a=min(a,cap(p,vec3(.4,.6,-.55),vec3(.38,-.45,-.62),.15,.13));
+ a=sm(a,cap(p,vec3(-.06,1.12,-.04),vec3(-.22,1.6,0.),.075,.062),.05);
+ a=sm(a,cap(p,vec3(.09,1.22,-.14),vec3(.1,1.66,-.12),.065,.055),.05);
+ a=sm(a,cap(p,vec3(.25,1.2,-.23),vec3(.4,1.6,-.27),.065,.055),.05);
+ add(m,a,1.);
+ float u=cap(p,vec3(-.1,.2,.3),vec3(.12,.74,.22),.18,.16);
+ u=min(u,cap(p,vec3(.12,.74,.22),vec3(.26,.86,-.06),.16,.14));
+ u=sm(u,cap(p,vec3(.26,.86,-.06),vec3(.84,.9,-.2),.11,.09),.06);
+ u=sm(u,cap(p,vec3(.24,.84,-.1),vec3(-.72,.8,-.4),.11,.09),.06);
+ add(m,u,2.);
+ float v=cap(p,vec3(-.55,.46,-.02),vec3(-.52,1.46,-.05),.145,.125);
+ v=min(v,cap(p,vec3(-.56,.25,-.06),vec3(-.54,-.56,-.2),.15,.135));
+ add(m,v,3.);
+ float w=min(cap(p,vec3(.4,.56,-.38),vec3(.94,.6,-.42),.085,.075),cap(p,vec3(.4,.34,-.38),vec3(.92,.26,-.42),.085,.075));
+ add(m,w,4.);
+ return m;}
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+float hs(vec3 p){return fract(sin(dot(p,vec3(17.1,113.5,57.7)))*43758.5);}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 inv(vec3 v){float cx=cos(rot.y),sx=sin(rot.y),cy=cos(rot.x),sy=sin(rot.x);
+ v=vec3(v.x,v.y*cx+v.z*sx,-v.y*sx+v.z*cx);return vec3(v.x*cy-v.z*sy,v.y,v.x*sy+v.z*cy);}
+void main(){
+ vec2 uv=(gl_FragCoord.xy*2.-res)/min(res.x,res.y);
+ vec3 o=inv(vec3(0,0,D))+vec3(0,.3,0),r=inv(normalize(vec3(uv,-2.6)));
+ vec3 col=vec3(.063,.086,.122)+.05*max(0.,1.-length(uv));
+ float t=max(0.,D-2.3);vec2 m;bool hit=false;
+ for(int i=0;i<90;i++){m=map(o+r*t);if(m.x<.002){hit=true;break;}t+=m.x*.85;if(t>D+2.3)break;}
+ if(hit){vec3 p=o+r*t;vec2 e=vec2(1,-1)*.004;
+  vec3 n=normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);
+  float k=ns(p*9.),g=ns(vec3(p.x*34.+p.y*22.,p.y*7.,p.z*30.));
+  n=normalize(n+.22*(vec3(g,ns(p*31.),k)-.5));
+  vec3 c=mix(vec3(.42,.07,.07),vec3(.68,.2,.16),k*.6+g*.5);
+  if(m.y>.5){c=vec3(.72,.12,.1);if(m.y>1.5)c=vec3(.2,.31,.62);if(m.y>2.5)c=vec3(.22,.27,.55);if(m.y>3.5)c=vec3(.78,.2,.18);c*=.85+.25*k;}
+  else if(p.z>0.){vec2 q=p.xy+.022*sin(p.yx*19.)+.012*sin(p.xy*41.);
+   float l=min(min(seg(q,vec2(.02,.42),vec2(.1,.05)),seg(q,vec2(.1,.05),vec2(.24,-.36))),seg(q,vec2(.24,-.36),vec2(.4,-.8)));
+   float rc=min(min(seg(q,vec2(-.08,.36),vec2(-.4,.17)),seg(q,vec2(-.4,.17),vec2(-.48,-.1))),seg(q,vec2(-.48,-.1),vec2(-.15,-.46)));
+   float br=min(min(seg(q,vec2(.1,.05),vec2(.48,-.2)),seg(q,vec2(.2,-.25),vec2(.56,-.46))),seg(q,vec2(-.44,0.),vec2(-.1,-.22)));
+   float cx=seg(q,vec2(.04,.38),vec2(.56,.18));
+   float art=min(min(l,rc),cx);
+   c=mix(c,vec3(.86,.62,.27)*(.8+.4*ns(p*26.)),smoothstep(.11,.035,art+.05*(k-.5))*.9);
+   c=mix(c,vec3(.2,.2,.5),smoothstep(.02,.008,seg(q,vec2(.08,.42),vec2(.17,.05))));
+   c=mix(c,vec3(.6,.03,.03),smoothstep(.027,.012,art));
+   c=mix(c,vec3(.55,.04,.04),smoothstep(.014,.005,br));}
+  vec3 L=inv(normalize(vec3(-.5,.6,.65)));
+  float dif=max(0.,(dot(n,L)+.3)/1.3),ao=clamp(map(p+n*.12).x/.12,.25,1.);
+  col=c*(.22+1.05*dif)*(.4+.6*ao);
+  col+=vec3(1.,.92,.88)*pow(max(0.,dot(reflect(r,n),L)),38.)*(.25+.35*g);
+  col+=vec3(.35,.12,.14)*pow(1.-max(0.,dot(n,-r)),3.);}
+ gl_FragColor=vec4(pow(col,vec3(.92)),1);}
+</script>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),s=$('s'),gl=cv.getContext('webgl');
+let yaw=0,pit=0,zoom=1,run=true,names=true,t=0,last=0;
+function fail(m){$('d').textContent='3D চালু হয়নি। এই লেখার screenshot পাঠান: '+m}
+const L=[['অ্যাওর্টা',[-.1,1,.14],'বাম নিলয় থেকে অক্সিজেনযুক্ত রক্ত সারা দেহে নেয়।'],['সুপিরিয়র ভেনাকেভা',[-.53,1.4,.08],'দেহের উপরের অংশের রক্ত ডান অলিন্দে আনে।'],['ইনফিরিয়র ভেনাকেভা',[-.55,-.5,-.05],'দেহের নিচের অংশের রক্ত ডান অলিন্দে আনে।'],['পালমোনারি ধমনি',[.6,.98,-.08],'কম অক্সিজেনের রক্ত ফুসফুসে নেয়।'],['পালমোনারি শিরা',[.9,.34,-.36],'ফুসফুস থেকে অক্সিজেনযুক্ত রক্ত বাম অলিন্দে আনে।'],['ডান অলিন্দ',[-.72,.36,.28],'দেহ থেকে আসা রক্ত গ্রহণ করে।'],['বাম অলিন্দ',[.55,.45,.1],'ফুসফুস থেকে আসা রক্ত গ্রহণ করে।'],['ডান নিলয়',[-.32,-.22,.55],'রক্ত ফুসফুসে পাম্প করে।'],['বাম নিলয়',[.6,-.34,.34],'রক্ত সারা দেহে পাম্প করে। এর দেয়াল সবচেয়ে পুরু।'],['করোনারি ধমনি',[.22,-.3,.58],'হৃৎপিণ্ডের নিজের পেশিতে রক্ত দেয়।']]
+.map(([n,p,info])=>{const e=document.createElement('span');e.textContent=n;e.onclick=()=>$('d').textContent=n+': '+info;s.append(e);return{p,e}});
+let U={};
+if(!gl)fail('WebGL নেই');else{
+const pr=gl.createProgram();
+for(const[type,src]of[[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,$('fs').textContent]]){const h=gl.createShader(type);gl.shaderSource(h,src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))fail(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
+gl.linkProgram(pr);if(gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+for(const k of['res','rot','D','va','vv'])U[k]=gl.getUniformLocation(pr,k);requestAnimationFrame(draw)}}
+function draw(now){
+const dt=Math.min(.05,(now-last)/1000);last=now;if(run)t+=dt;
+const W=s.clientWidth,H=s.clientHeight,q=Math.min(devicePixelRatio||1,2)*.55,w=Math.round(W*q),h=Math.round(H*q);
+if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+const ph=(t/.9)%1,beat=a=>Math.exp(-Math.pow((ph-a)/.09,2)),D=6.2/zoom;
+gl.uniform2f(U.res,w,h);gl.uniform2f(U.rot,yaw,pit);gl.uniform1f(U.D,D);gl.uniform1f(U.va,beat(.2));gl.uniform1f(U.vv,beat(.45));
+gl.drawArrays(gl.TRIANGLES,0,3);
+const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pit),sx=Math.sin(pit),m=Math.min(W,H)/2;
+const done=[];for(const l of L){const[x,y0,z0]=l.p,y=y0-.3,X=x*cy+z0*sy,Z=z0*cy-x*sy,Y=y*cx-Z*sx,z=y*sx+Z*cx,f=2.6/(D-z)*m,half=l.e.offsetWidth/2+3;
+l.e.style.display=names&&z>-.2?'':'none';const lx=Math.max(half,Math.min(W-half,W/2+X*f));let ly=H/2-Y*f;if(names&&z>-.2){for(let i=0;i<done.length;i++){const d=done[i];if(Math.abs(d[0]-lx)<d[2]+half&&Math.abs(d[1]-ly)<21){ly=d[1]+21;i=-1}}done.push([lx,ly,half])}l.e.style.left=lx+'px';l.e.style.top=ly+'px'}
+requestAnimationFrame(draw)}
+const P=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+if(P.size<2){yaw+=(n[0]-o[0])*.01;pit=Math.max(-1.2,Math.min(1.2,pit+(n[1]-o[1])*.01))}else{const u=[...P].find(a=>a[0]!==e.pointerId)[1];zoom=Math.max(.7,Math.min(2.5,zoom*Math.hypot(n[0]-u[0],n[1]-u[1])/(Math.hypot(o[0]-u[0],o[1]-u[1])||1)))}P.set(e.pointerId,n)};
+$('a').onclick=()=>{run=!run;$('a').textContent=run?'থামান':'চালান'};
+$('b').onclick=()=>{names=!names;$('b').textContent=names?'নাম লুকান':'নাম দেখান'};
+$('r').onclick=()=>{yaw=pit=0;zoom=1};
+</script></body></html>

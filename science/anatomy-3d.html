@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D মানবদেহ</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:'Noto Sans Bengali',sans-serif;background:#0f2233;color:#eef6fb;height:100dvh;display:flex;flex-direction:column}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px;flex:none}
+button{font:inherit;color:inherit;background:#1d3a52;border:0;border-radius:8px;padding:8px 12px;white-space:nowrap}
+button[aria-pressed=true]{background:#f2c14e;color:#14202b}
+canvas{flex:1;min-height:0;width:100%;touch-action:none}
+p{padding:8px 12px;font-size:14px;line-height:1.5}
+footer{display:flex;gap:8px;padding:0 12px 10px}
+</style></head><body><a href="physiology.html" style="color:#9cc4ff;padding:8px 12px 0">← Physiology</a>
+<nav id="n"></nav><canvas id="c"></canvas><p id="d"></p>
+<footer><button id="pa">থামাও</button><button id="lb">নাম লুকাও</button><button id="rs">সোজা করো</button></footer>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let I=[],L=[],t=0;
+const S=(p,r,c)=>I.push({p,r,c});
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+function at(P,u){const n=P.length-1,i=Math.min(n-1,Math.floor(u*n)),k=u*n-i,a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(n,i+2)];
+return b.map((v,j)=>.5*(2*v+(c[j]-a[j])*k+(2*a[j]-5*v+4*c[j]-d[j])*k*k+(3*v-a[j]-3*c[j]+d[j])*k*k*k))}
+function T(P,r,c,r2=r){let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(...P[i].map((v,j)=>v-P[i-1][j]));
+const n=Math.min(140,Math.ceil(len/(Math.min(r,r2)*.55))+1);for(let i=0;i<=n;i++)S(at(P,i/n),r+(r2-r)*i/n,c)}
+function E(o,a,b,d,c,n=160,r){r=r||Math.cbrt(a*b*d)*.2;for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,q=Math.sqrt(1-y*y),f=i*2.39996;S([o[0]+a*q*Math.cos(f),o[1]+b*y,o[2]+d*q*Math.sin(f)],r,c)}}
+const F=(P,c,n=5,sp=.25,r=3)=>{for(let i=0;i<n;i++)S(at(P,((t*sp+i/n)%1+1)%1),r,c)};
+const N=(s,p)=>L.push([s,p]);
+const M=(f)=>[-1,1].forEach(f);
+
+const RED='#e0524d',BLUE='#4a86d8',PINK='#e58fa0',BONE='#e8dcb8',YEL='#f2c14e',SKIN='#e3ad86',PUR='#a58ad8',GRN='#78b86b',BR='#a9513f',WH='#f4f4f4';
+
+const models=[
+['স্নায়ুতন্ত্র','মস্তিষ্ক, মেরুরজ্জু (Spinal cord) ও স্নায়ু। হলুদ বিন্দুগুলো স্নায়ু-সংকেত।',()=>{
+E([0,68,0],22,19,24,PINK,240);E([0,50,-14],11,8,9,PUR,80);
+const c=[[0,52,-4],[0,20,-6],[0,-20,-5]];T(c,4,YEL);
+M(s=>{const a=[[0,32,-5],[22*s,24,0],[34*s,-2,2],[42*s,-30,6]],l=[[0,-20,-5],[12*s,-36,0],[14*s,-62,2],[16*s,-92,4]];T(a,1.6,YEL);T(l,2,YEL);F([c[0],...a],WH,3);F([c[0],c[1],...l],WH,4,.18)});
+N('মস্তিষ্ক',[0,80,10]);N('সেরিবেলাম',[0,50,-22]);N('মেরুরজ্জু',[0,5,-6]);N('স্নায়ু',[34,-2,2])}],
+['নিউরন','ডেনড্রাইট সংকেত নেয়, অ্যাক্সন তা প্রান্তে পৌঁছে দেয়।',()=>{
+E([-55,0,0],18,18,18,PUR,200);S([-55,0,0],9,YEL);
+for(let i=0;i<9;i++){const a=1+i*.54;T([[-55,0,0],[-55+28*Math.cos(a),30*Math.sin(a),12*Math.sin(i*2)],[-55+42*Math.cos(a+.2),46*Math.sin(a+.2),16*Math.cos(i)]],5,PUR,1.5)}
+const x=[[-40,0,0],[-10,8,0],[20,-8,0],[55,0,0]];T(x,2.5,PUR);for(let i=1;i<6;i++)T([at(x,i/6.3),at(x,i/6.3+.1)],6,BONE);
+for(let i=-2;i<=2;i++){const e=[75,i*16,i%2*10];T([x[3],[66,i*9,0],e],2.5,PUR);S(e,4,PUR)}F(x,WH,2,.4,5);
+N('ডেনড্রাইট',[-70,34,0]);N('নিউক্লিয়াস',[-55,0,0]);N('মায়েলিন আবরণ',at(x,.53));N('র‍্যানভিয়ারের পর্ব',at(x,.8));N('অ্যাক্সন প্রান্ত',[75,-32,0])}],
+['শ্বসনতন্ত্র','শ্বাস নিলে ফুসফুস ফোলে, মধ্যচ্ছদা নিচে নামে।',()=>{
+const b=(1-Math.cos(t*1.6))/2,k=1+b*.14;
+T([[0,85,0],[0,55,0],[0,22,0]],5,BONE);
+M(s=>{T([[0,24,0],[14*s,10,0],[28*s,-2,0]],3.5,BONE,1.5);T([[14*s,10,0],[22*s,20,4]],2,BONE,1);T([[14*s,10,0],[16*s,-18,3]],2,BONE,1);
+for(let y=-3;y<=4;y++){const h=y/4.5,w=(y>0?1-h*h*.8:1);E([(27+b*3)*s,y*9*k-6,0],19*w*k,3,17*w*k,PINK,34,2.6)}
+F([[0,85,0],[0,22,0],[16*s,9,0],[30*s,-5,0]],Math.cos(t*1.6-1.57)>0?BLUE:'#999999',5,Math.sin(t*1.6)>0?.3:-.3,2.5)});
+E([0,-48-b*9,0],52,9,24,BR,150,4);
+N('স্বরযন্ত্র',[0,72,0]);N('শ্বাসনালি',[0,40,0]);N('ব্রঙ্কাস',[14,10,0]);N('ফুসফুস',[-38,0,8]);N('মধ্যচ্ছদা',[25,-44-b*9,10])}],
+['হৃৎপিণ্ড','নীল = কম অক্সিজেনের রক্ত, লাল = অক্সিজেনযুক্ত রক্ত।',()=>{
+const b=Math.pow(Math.max(0,Math.sin(t*5)),4),k=1-b*.1,v=1-(1-b)*.08;
+E([-20*k,18,0],17*v,15*v,15,BLUE,110);E([20*k,20,-6],17*v,14*v,15,RED,110);
+E([-13*k,-14,6],20*k,27*k,17*k,BLUE,170);E([15*k,-17,0],21*k,32*k,19*k,RED,190);
+const sv=[[-26,75,0],[-24,28,0]],iv=[[-28,-70,0],[-26,8,0]],pa=[[-8,-2,16],[0,30,16],[8,46,4]],ao=[[8,4,-2],[0,48,-2],[18,62,-6],[30,40,-14],[28,-70,-16]];
+T(sv,7,BLUE);T(iv,7,BLUE);T(pa,7,BLUE);T(ao,8,RED);M(s=>{T([pa[2],[8+38*s,46,0]],5,BLUE);T([[20,22,-12],[20+34*s,24+4*s,-12]],4,RED)});
+F(sv,WH,3,.6);F(iv,WH,4,.5);F(pa,WH,3,.7);F(ao,YEL,8,.45);
+N('সুপিরিয়র ভেনাকেভা',[-26,68,0]);N('অ্যাওর্টা',[18,62,-6]);N('পালমোনারি ধমনি',[-30,46,0]);N('পালমোনারি শিরা',[52,28,-12]);N('ডান অলিন্দ',[-36,18,6]);N('বাম অলিন্দ',[36,20,0]);N('ডান নিলয়',[-24,-18,20]);N('বাম নিলয়',[28,-30,14])}],
+['কঙ্কালতন্ত্র','হাড় দেহের কাঠামো দেয়। বাহু দুলে কনুই ও কাঁধ দেখাচ্ছে।',()=>{
+E([0,82,0],11,13,12,BONE,130);T([[0,68,-4],[0,30,-7],[0,-4,-4]],3.5,BONE);
+for(let i=0;i<6;i++){const y=55-i*7,w=15+i;M(s=>T([[0,y,-7],[w*s,y-2,-2],[w*.8*s,y-5,10],[2*s,y-4,12]],1.3,BONE))}
+E([0,-8,-2],17,8,9,BONE,90,2.6);
+M(s=>{const sh=[24*s,58,0],a=Math.sin(t*1.5)*.4+.4,el=[32*s,28,0],h=[35*s,28-28*Math.cos(a),28*Math.sin(a)];
+T([[2*s,63,10],sh],2.3,BONE);E([15*s,48,-11],8,10,2,BONE,50,2.5);T([sh,el],3.4,BONE);T([el,h],2,BONE);T([[el[0]+4*s,el[1],0],[h[0]+4*s,h[1],h[2]]],1.6,BONE);
+for(let f=-2;f<=2;f++)T([h,[h[0]+f*2,h[1]-12,h[2]+3]],1.2,BONE);
+const hp=[11*s,-13,0],kn=[13*s,-50,2];T([hp,kn],4.2,BONE);S([13*s,-50,8],3.5,WH);T([kn,[13*s,-86,0]],3,BONE);T([[18*s,-52,0],[17*s,-86,0]],1.6,BONE);for(let f=-2;f<=2;f++)T([[14*s,-88,0],[14*s+f*2.5,-93,13]],1.3,BONE)});
+N('করোটি',[0,88,8]);N('ক্ল্যাভিকল',[-13,61,8]);N('স্ক্যাপুলা',[18,48,-11]);N('হিউমেরাস',[-28,43,0]);N('রেডিয়াস ও আলনা',[36,18,6]);N('ফিমার',[-12,-32,0]);N('প্যাটেলা',[13,-50,9]);N('টিবিয়া ও ফিবুলা',[-15,-70,0])}],
+['পরিপাকতন্ত্র','হলুদ দলাটি খাবার: মুখ থেকে অন্ত্র পর্যন্ত তার পথ।',()=>{
+const es=[[0,92,8],[0,70,0],[0,40,-4],[8,20,0]],st=[[8,20,0],[25,14,4],[23,-2,6],[4,-6,8]],si=[[4,-6,8],[-14,-16,6],[12,-22,12],[-16,-28,6],[16,-34,10],[-14,-40,12],[10,-46,6],[-24,-46,4]],li=[[-24,-46,4],[-30,-14,2],[0,-10,18],[31,-14,2],[30,-44,2],[10,-52,0],[0,-72,-6]];
+T(es,3,PINK);T(st,6,'#d9776f',9);T([st[2],st[3]],10,'#d9776f',5);T(si,4.5,'#eab0a0');T(li,6.5,'#d9a05b');E([-22,16,4],22,12,13,BR,120);S([-16,6,16],5,GRN);T([[-6,2,0],[20,0,-6]],3.5,YEL,2);
+F([...es,...st.slice(1),...si.slice(1),...li.slice(1)],YEL,1,.07,5);
+N('খাদ্যনালি',[0,55,-2]);N('যকৃৎ',[-38,18,8]);N('পিত্তথলি',[-16,6,18]);N('পাকস্থলী',[30,10,6]);N('অগ্ন্যাশয়',[18,0,-6]);N('ক্ষুদ্রান্ত্র',[8,-28,14]);N('বৃহদন্ত্র',[-32,-30,4]);N('পায়ুপথ',[0,-72,-6])}],
+['মূত্রতন্ত্র','বৃক্ক রক্ত ছেঁকে মূত্র বানায়। রেচননালি দিয়ে তা মূত্রথলিতে যায়।',()=>{
+const a=[[7,85,0],[7,0,0]],v=[[-7,-20,0],[-7,85,0]];T(a,5,RED);T(v,6,BLUE);F(a,WH,4,.4);F(v,WH,4,.3);
+M(s=>{E([36*s,30,0],14,23,11,BR,170);T([[7*s,34,0],[27*s,34,0]],3,RED);T([[-7,27,3],[26*s,27,3]],3,BLUE);const u=[[27*s,24,0],[20*s,-5,0],[18*s,-35,0],[8*s,-55,0]];T(u,2,BONE);F(u,YEL,4,.25,2.8)});
+const f=14+4*((t*.15)%1);E([0,-62,0],f,f*.85,f*.8,YEL,160,3);T([[0,-74,0],[0,-92,3]],3,BONE);
+N('বৃক্ক',[-48,38,0]);N('বৃক্কীয় ধমনি',[18,35,0]);N('বৃক্কীয় শিরা',[-18,27,4]);N('রেচননালি',[19,-20,0]);N('মূত্রথলি',[-14,-62,0]);N('মূত্রনালি',[0,-86,3])}],
+['ত্বক','তিন স্তর: এপিডার্মিস, ডার্মিস, হাইপোডার্মিস। ঘাম উপরে উঠছে।',()=>{
+for(let x=-5;x<=5;x++)for(let z=-2;z<=2;z++){const X=x*11,Z=z*11;S([X,28,Z],7,SKIN);if(z<0||Math.abs(x)==5){S([X,14,Z],7,'#cf7f62');S([X,-2,Z],7,'#cf7f62')}if(z<0)S([X,-22,Z],8,YEL)}
+const h=[[-24,-22,14],[-20,10,14],[-12,34,14],[2,65,14]];T(h,4,'#6b432a',1.2);E([-24,-22,14],7,8,7,BONE,50);S([-12,8,16],6,YEL);
+const d=[[24,-6,14],[31,0,14],[24,6,14],[30,14,14],[27,34,14]];T(d,2.5,BONE);F(d,BLUE,3,.3);
+T([[-55,-26,20],[0,-20,20],[55,-28,20]],2.5,RED);T([[-55,-32,18],[0,-27,18],[55,-33,18]],2.5,BLUE);
+N('চুল',[0,62,14]);N('এপিডার্মিস',[55,28,0]);N('ডার্মিস',[55,6,0]);N('হাইপোডার্মিস',[-55,-22,0]);N('লোমকূপের মূল',[-24,-24,18]);N('তেল গ্রন্থি',[-12,8,18]);N('ঘর্মগ্রন্থি',[24,0,16])}],
+['চোখ','আলো কর্নিয়া ও লেন্স হয়ে রেটিনায় এসে ফোকাস হয়।',()=>{
+for(let i=0;i<420;i++){const y=1-2*(i+.5)/420,q=Math.sqrt(1-y*y),f=i*2.39996,p=[50*q*Math.cos(f),50*y,50*q*Math.sin(f)];if(p[2]<6&&p[0]>-42){S(p,4,WH);S(p.map(v=>v*.9),4,'#d9776f')}}
+for(let i=0;i<24;i++){const a=i*.262;S([-45,17*Math.sin(a),17*Math.cos(a)],5,'#8a5a32')}
+E([-35,0,0],7,17,17,'#a9dcef',90,2.8);E([-52,0,0],6,20,20,'#cfeefa',70,1.6);
+T([[48,-8,0],[65,-13,0],[82,-18,0]],6,YEL);M(s=>F([[-95,24*s,0],[-52,17*s,0],[-35,11*s,0],[47,0,0]],YEL,9,.35,2));
+N('কর্নিয়া',[-57,14,0]);N('আইরিস',[-45,-17,0]);N('লেন্স',[-35,6,0]);N('শ্বেতমণ্ডল',[10,49,0]);N('রেটিনা',[20,-38,-10]);N('দৃষ্টি স্নায়ু',[75,-16,0])}],
+['পুরুষ প্রজনন','শিক্ষামূলক সরল মডেল। সাদা বিন্দু শুক্রাণুর পথ।',()=>{
+E([8,38,-4],24,21,18,YEL,170);E([8,11,-2],11,9,10,BR,90);M(s=>E([8+15*s,17,-14],5,10,5,GRN,45));
+T([[8,20,0],[8,2,0],[-6,-12,4],[-28,-28,8],[-38,-52,8]],6,SKIN);
+M(s=>{const o=[18+13*s,-52,0];E(o,10,14,10,PINK,90);T([[o[0]+7*s,-60,-5],[o[0]+9*s,-48,-7],[o[0],-38,-6]],3.5,PUR);
+const d=[[o[0],-38,-6],[8+22*s,0,-6],[8+32*s,45,-8],[8+14*s,55,-18],[8+8*s,28,-20],[8,10,-3]];T(d,2,BLUE);F([...d,[-6,-12,9],[-28,-28,15],[-38,-52,15]],WH,3,.12,2.5)});
+N('মূত্রথলি',[20,52,8]);N('সেমিনাল ভেসিকল',[-7,20,-14]);N('প্রোস্টেট',[18,9,6]);N('ভাস ডিফারেন্স',[40,45,-8]);N('মূত্রনালি',[-18,-20,8]);N('এপিডিডাইমিস',[41,-48,-7]);N('শুক্রাশয়',[5,-58,8])}],
+['নারী প্রজনন','শিক্ষামূলক সরল মডেল। ডিম্বাণু নালি দিয়ে জরায়ুর দিকে যাচ্ছে।',()=>{
+T([[0,28,0],[0,6,0]],22,'#d9776f',12);T([[0,6,0],[0,-18,0]],10,'#c9605f');T([[0,-20,0],[0,-55,4]],11,PINK);
+M(s=>{const f=[[13*s,36,0],[36*s,48,0],[56*s,40,0],[62*s,22,3]];T(f,3.5,PINK,6);for(let i=-2;i<=2;i++)T([f[3],[(58+i*6)*s,10,i*3]],2,PINK,1);E([46*s,14,0],10,8,8,BONE,80)});
+S(at([[-46,14,0],[-61,20,4],[-56,40,0],[-36,48,0],[-13,36,8],[0,20,23]],(t*.1)%1),4,WH);
+N('জরায়ু',[10,20,18]);N('ফ্যালোপিয়ান নালি',[-36,48,0]);N('ফিমব্রিয়া',[64,12,0]);N('ডিম্বাশয়',[-46,8,6]);N('সার্ভিক্স',[8,-12,6]);N('যোনিপথ',[-9,-44,8])}],
+['শুক্রাণু','মাথায় নিউক্লিয়াস, মাঝে মাইটোকন্ড্রিয়া, লেজ নেড়ে সাঁতার কাটে।',()=>{
+E([-55,0,0],20,13,13,GRN,150);S([-55,0,0],9,PUR);E([-66,0,0],13,12,12,YEL,80,2.4);
+for(let i=0;i<48;i++){const a=i*.8;S([-34+i*.7,7*Math.sin(a),7*Math.cos(a)],3.2,RED)}
+const P=[];for(let i=0;i<=16;i++)P.push([-35+i*8,i>4?Math.sin(t*7-i*.7)*(i-4)*1.5:0,0]);T(P,3,BLUE,1);
+N('অ্যাক্রোজোম',[-76,6,0]);N('নিউক্লিয়াস',[-55,0,0]);N('মাইটোকন্ড্রিয়া',[-18,7,0]);N('লেজ',P[11])}]
+];
+
+let cur=0,ry=0,rx=0,z=1,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,names=true,last=0;
+const sprites={};
+function ball(c){if(!sprites[c]){const s=sprites[c]=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d'),gr=x.createRadialGradient(22,20,2,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.25,c);gr.addColorStop(1,'#1a1420');x.fillStyle=c;x.beginPath();x.arc(32,32,31,0,7);x.fill();x.globalAlpha=.85;x.fillStyle=gr;x.fill()}return sprites[c]}
+function draw(now){
+const dt=Math.min(.05,(now-last)/1000);last=now;if(run)t+=dt;
+const d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=W*d;cv.height=H*d}
+g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);I=[];L=[];try{models[cur][2]()}catch(e){console.error(e)}
+const sc=Math.min(W/210,H/200)*z,cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);
+const pr=p=>{const x=p[0]*cy+p[2]*sy,q=p[2]*cy-p[0]*sy,y=p[1]*cx-q*sx,w=p[1]*sx+q*cx,k=500/(500-w);return[W/2+x*sc*k,H/2-y*sc*k,w,k]};
+I.map(o=>[pr(o.p),o]).sort((a,b)=>a[0][2]-b[0][2]).forEach(([p,o])=>{const r=o.r*sc*p[3];g.drawImage(ball(o.c),p[0]-r,p[1]-r,r*2,r*2)});
+if(names){g.font='13px sans-serif';g.lineWidth=1;const q=L.map(([s,p])=>[s,pr(p)]);
+[0,1].forEach(side=>{let y0=4;q.filter(a=>(a[1][0]>W/2)==side).sort((a,b)=>a[1][1]-b[1][1]).forEach(([s,p])=>{const y=Math.min(H-6,Math.max(p[1],y0+16));y0=y;const w=g.measureText(s).width,x=side?W-w-6:6;
+g.strokeStyle='#ffffff99';g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(side?x-3:x+w+3,y-4);g.stroke();g.fillStyle='#0f2233dd';g.fillRect(x-3,y-14,w+6,19);g.fillStyle='#fff';g.fillText(s,x,y)})})}
+requestAnimationFrame(draw)}
+
+const nav=document.getElementById('n'),$=i=>document.getElementById(i);
+function pick(i){cur=i;ry=rx=0;z=1;$('d').textContent=models[i][1];[...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+models.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m[0];b.onclick=()=>pick(i);nav.append(b)});
+const pts=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+if(pts.size===1){ry+=(n[0]-o[0])*.01;rx=Math.max(-1.3,Math.min(1.3,rx+(n[1]-o[1])*.01))}else{const u=[...pts].find(a=>a[0]!==e.pointerId)[1],k=Math.hypot(n[0]-u[0],n[1]-u[1])/(Math.hypot(o[0]-u[0],o[1]-u[1])||1);z=Math.max(.6,Math.min(3,z*k))}pts.set(e.pointerId,n)};
+$('pa').textContent=run?'থামাও':'চালাও';
+$('pa').onclick=()=>{run=!run;$('pa').textContent=run?'থামাও':'চালাও'};
+$('lb').onclick=()=>{names=!names;$('lb').textContent=names?'নাম লুকাও':'নাম দেখাও'};
+$('rs').onclick=()=>{ry=rx=0;z=1};
+pick(0);requestAnimationFrame(draw);
+</script></body></html>
