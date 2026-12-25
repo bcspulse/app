@@ -64,7 +64,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 #lk{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px}
 #lk img{width:110px;border-radius:24px}#lk input{width:160px;text-align:center;font-size:24px;letter-spacing:10px}#le{color:var(--red);font-size:13px;min-height:16px}
 #rp{display:none;padding:20px;color:#000;background:#fff}#rp table{width:100%;border-collapse:collapse;font-size:12px}#rp td,#rp th{border:1px solid #bbb;padding:4px 6px;text-align:left}
-@media print{body>*:not(#rp){display:none!important}#rp{display:block}}
+@media print{body:not(.eh-page)>*:not(#rp){display:none!important}#rp{display:block}}
 .k{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card))}
 .hero{background:linear-gradient(160deg,var(--g1,#172a6e) 0%,var(--g2,#2349c4) 45%,var(--g3,#7c3aed) 100%)}
 h2:before{content:"";display:inline-block;width:5px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px;background:linear-gradient(var(--g2,#2349c4),var(--g3,#7c3aed))}
@@ -209,6 +209,8 @@ function sync(){var bx=appsBox(),w=document.getElementById('appfw');if(!open.par
 open.onclick=function(){full(true)};close.onclick=function(){full(false)};
 var r=render;render=function(){r();sync()};sync();})();
 </script>
+<script src="./js/header.js"></script>
+<script src="./js/cert.js"></script>
 </body></html>
 
 <style>#bpf,#b2f{display:none!important}</style>
