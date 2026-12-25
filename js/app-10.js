@@ -1,7 +1,7 @@
 /* ===== Mark sheet (visual PNG) ===== */
 function msDraw(idx){
  var E=all(),e=E[idx];if(!e)return null;
- var W=1080,H=1730,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+ var W=1080,H=1730,cv=document.createElement('canvas');cv.width=W;cv.height=H-150;var g=cv.getContext('2d');
  var FONT='system-ui,-apple-system,"Noto Sans Bengali","Kalpurush",Arial,sans-serif';
  function ft(sz,w){g.font=(w||'400')+' '+sz+'px '+FONT}
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -13,17 +13,11 @@ function msDraw(idx){
  g.fillStyle='#eef2fb';g.fillRect(0,0,W,H);
  /* header */
  var gr=g.createLinearGradient(0,0,W,260);gr.addColorStop(0,'#172a6e');gr.addColorStop(.6,'#2349c4');gr.addColorStop(1,'#3b6cf0');
- g.fillStyle=gr;rr(0,-40,W,330,44);g.fill();
- g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(W-40,20,160,0,7);g.fill();
- g.fillStyle='rgba(255,255,255,.2)';g.beginPath();g.arc(PADX+34,70,34,0,7);g.fill();
- tx('EP',PADX+34,82,'#fff',28,'800','center');
- tx('ExamPulse',PADX+86,66,'#fff',30,'800');tx('MARK SHEET',PADX+86,98,'rgba(255,255,255,.8)',20,'600');
- tx(String(PROFILE.name||'Student'),W-PADX,66,'#fff',30,'700','right');
- tx(e.d,W-PADX,98,'rgba(255,255,255,.8)',22,'500','right');
+ g.fillStyle=gr;rr(0,-40,W,136,32);g.fill();
+ 
  var nm=String(e.n);if(nm.length>30)nm=nm.slice(0,29)+'…';
- tx(nm,PADX,190,'#fff',50,'800');
- g.fillStyle=scol(e.s);g.beginPath();g.arc(PADX+10,238,10,0,7);g.fill();
- tx(e.s+(e.tp?' · '+e.tp:''),PADX+30,246,'rgba(255,255,255,.9)',26,'600');
+ tx(nm,PADX,62,'#fff',40,'800');tx(e.d,W-PADX,60,'rgba(255,255,255,.85)',24,'600','right');
+ g.translate(0,-150);
  /* score card */
  var y=270;card(PADX,y,W-2*PADX,330);
  var cx=PADX+190,cy=y+165,R=116;

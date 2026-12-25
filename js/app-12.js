@@ -73,7 +73,7 @@ function riImg(){var E=all();if(!E.length){toast('আগে কিছু exam �
  x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(70,730,940,280,32);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.font='400 34px '+F;x.fillText('শেষ '+tr.length+'টি exam-এর trend (%)',104,790);
  if(tr.length>1){var lo=Math.min.apply(null,tr),hi=Math.max.apply(null,tr),rg=hi-lo||1;x.strokeStyle='#fde68a';x.lineWidth=8;x.lineJoin='round';x.beginPath();tr.forEach(function(v,i){var px=110+i*(860/(tr.length-1)),py=980-(v-lo)/rg*140;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
  x.fillStyle='#fff';x.font='700 44px '+F;x.fillText('আরও practice দরকার',70,1085);x.font='400 42px '+F;weak.forEach(function(w,i){x.fillStyle='rgba(255,255,255,.92)';x.fillText((i+1)+'. '+(w[0].length>26?w[0].slice(0,25)+'…':w[0])+' — '+f(w[1],0)+'%',70,1155+i*68)});
- c.toBlob(function(b){if(!b){toast('Image বানানো যায়নি');return}window._riBlob=b;var file=new File([b],'exampulse-report.png',{type:'image/png'});
+ ehAdd(c).toBlob(function(b){if(!b){toast('Image বানানো যায়নি');return}window._riBlob=b;var file=new File([b],'exampulse-report.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'BCS Pulse Report'}).catch(function(){});else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='exampulse-report.png';a.click();toast('📥 Report image download হয়েছে')}},'image/png')}
 window.riImg=riImg;
 /* Home customize */

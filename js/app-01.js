@@ -390,7 +390,7 @@ function cardimg(){var G=exs(all()),l=G[G.length-1];if(!l){cele('📭','আগ�
  if(l.cut>0){x.fillStyle=ok?'#16a34a':'#dc2626';T((ok?'✔ উত্তীর্ণ':'✘ অনুত্তীর্ণ')+' · cut '+f(l.cut,1),42,810)}
  if(l.rk&&l.pt){x.fillStyle='#7c3aed';T('Rank '+l.rk+' / '+l.pt+' · Percentile '+f((1-l.rk/l.pt)*100,0),38,890)}
  x.fillStyle='rgba(255,255,255,.92)';T('বিসিএস প্রস্তুতি · ExamPulse',36,1120,'500');
- c.toBlob(function(b){var fl=new File([b],'exampulse-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl]}).catch(function(){});else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='exampulse-card.png';a.click()}})}
+ ehAdd(c).toBlob(function(b){var fl=new File([b],'exampulse-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl]}).catch(function(){});else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='exampulse-card.png';a.click()}})}
 function applyPm(){document.body.classList.toggle('pm',!!CFG.pm)}
 function act2(a){
  if(a.indexOf('fc:')===0){var T=fcl(all()),c=T[FC.i];if(a==='fc:ok'){if(c)FC.sk[c.t.toLowerCase()]=1}else FC.i++;render();return 1}
