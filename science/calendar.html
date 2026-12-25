@@ -23,7 +23,7 @@ const DO=D.map((d,i)=>[i,d]),MO=Mn.map((m,i)=>[i,m]);
 let tab=0,qi=0,pick=-1;
 function draw(){paint();let h=8.5,o='';
  if(tab==0){const {y,m}=V,f=wd(y,m,1),n=len(y,m),d=Math.min(V.d,n),w=wd(y,m,d),list=[];D.forEach((x,i)=>tile(x,dk,i-3,3.1));
-  for(let i=1;i<=n;i++){const k=f+i-1,same=k%7==w;if(same)list.push(i);tile(bn(i),i==d?st:same?hi:base,k%7-3,2-Math.floor(k/7),same?.5:0)}
+  for(let i=1;i<=n;i++){const k=f+i-1,same=k%7==w;if(same)list.push(i);tile(bn(i),i==d?st:same?hi:base,k%7-3,2-Math.floor(k/7))}
   o=`<b>${bn(list.join(', '))} তারিখ = ${W[w]}বার</b><br>প্রতি ৭ দিন পর একই বার। উপরে তারিখ বদলে দেখুন।`;h=9}
  if(tab==1){const r=V.n%7,to=mod(V.from+V.dir*r,7);ring(D,V.from,to);tile((V.dir>0?'+':'−')+bn(r),dk,0,0);o=`${bn(V.n)} ÷ ৭, ভাগশেষ ${bn(r)}<br><b>${W[V.from]}বার ${V.dir>0?'+':'−'} ${bn(r)} = ${W[to]}বার</b><br>"৬৫তম দিন" বললে আগে ১ বাদ দিন (ব্যবধান ৬৪)।`}
  if(tab==2){const y=V.yr,a=wd(y,0,1),b=wd(y,11,31);let n=y+1;while(leap(n)!=leap(y)||wd(n,0,1)!=a)n++;

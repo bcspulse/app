@@ -27,12 +27,15 @@ function row(id,names,cur,fn){$(id).innerHTML='';names.forEach((t,i)=>{const e=d
 function cubes(nx,ny,nz,d,g,col,on){for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){const f=[x==nx-1,x==0,y==ny-1,y==0,z==nz-1,z==0],p=f.filter(Boolean).length,v=on(p);
  const m=mesh(new T.BoxGeometry(d*.97,d*.97,d*.97),f.map((s,i)=>M(new T.Color(col(s,i)).multiplyScalar([.8,.8,1,1,.66,.66][i]),v?1:.05)),v);
  m.position.set(x-(nx-1)/2,y-(ny-1)/2,z-(nz-1)/2).multiplyScalar(d*(1+g))}}
+const L={'প্র.১':[['২',1,3.4],['৩',2.4,1.5],['৩',-1.5,-2.45],['২',1,-2.45],['২',-3.4,-1]],'প্র.২':[['১০',5,-.7],['১০',-.8,5],['৬',7,10.7],['৬',10.7,7]],'প্র.৩':[['৩',1.5,-.6],['৩',-.6,1.5],['৬',-.6,6],['৩',1.5,9.6],['৩',4.5,9.6]],'প্র.৪':[['ক',1,-.35],['ক',3,-.35],['ক',-.35,1],['ক',-.35,3]],'প্র.১৫':[['১৪',0,-7.9],['ব্যাসার্ধ ৭',0,0]]};
+function label(t,x,y,s){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='bold 92px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=14;g.strokeStyle='#fff';g.strokeText(t,256,64);g.fillStyle='#b91c1c';g.fillText(t,256,64);const m=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));m.scale.set(s*.4,s*.1,1);m.position.set(x,y,1);W.add(m)}
 function draw(){while(W.children.length){const m=W.children[0];m.traverse(c=>{c.geometry.dispose();[].concat(c.material).forEach(a=>a.dispose())});W.remove(m)}
  const g=+$('g').value;let size=10,txt='',view=[0,0];$('a').innerHTML='';$('b').innerHTML='';
  if(tab==0){row('a',AREA.map(a=>a[0]),qa,i=>{qa=i;draw()});const a=AREA[qa];size=a[2];txt=a[3];view=[-.35,0];
   if(a[1])flat(a[1],size,g);else{const sh=new T.Shape(rect(-7,-7,14,14).map(q=>new T.Vector2(...q))),h=new T.Path();h.absarc(0,0,7,0,Math.PI*2,true);sh.holes.push(h);
    mesh(new T.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:false,curveSegments:40}),M(dark));const c=new T.Shape();c.absarc(0,0,6.98,0,Math.PI*2);
-   mesh(new T.ExtrudeGeometry(c,{depth:.8,bevelEnabled:false,curveSegments:40}),M(pale)).position.z=g*4}}
+   mesh(new T.ExtrudeGeometry(c,{depth:.8,bevelEnabled:false,curveSegments:40}),M(pale)).position.z=g*4}
+  if(!g)for(const [t,x,y] of L[a[0]])label(t,a[1]?x-a[1].cx:x,a[1]?y-a[1].cy:y,size)}
  else if(tab==1){row('a',[3,4,5].map(v=>bn(v+'×'+v+'×'+v)),n-3,i=>{n=i+3;draw()});row('b',['সব','৩ পাশ','২ পাশ','১ পাশ','০ পাশ'],k<0?0:4-k,i=>{k=i?4-i:-1;draw()});
   cubes(n,n,n,3/n,g,s=>s?0xdc2626:pale,p=>k<0||p==k);size=4.6+g*3;view=[.5,-.7];
   const c=[(n-2)**3,6*(n-2)**2,12*(n-2),8],F=['(n−২)³','৬(n−২)²','১২(n−২)','৮টি কোণা'];txt=k<0?`মোট n³ = ${bn(n**3)}টি`:`${bn(k)} পাশ রঙিন: ${bn(c[k])}টি · সূত্র ${F[k]}`}
