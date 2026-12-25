@@ -80,9 +80,18 @@ function make(){
    tx('প্রদানের তারিখ: '+today,561,722,13,'#555');tx(no,561,741,11,'#777');
   }
   return{cv:cv,name:'certificate-'+r[0]+'-to-'+r[1]+'.png',title:title}})})}
-function pdf(r){var rp=el('rp'),st=document.createElement('style');st.textContent='@media print{@page{size:A4 landscape;margin:0}#rp{padding:0!important}.bpcert{display:block;width:100%;max-height:100vh;object-fit:contain}}';
- rp.innerHTML='';var i=new Image();i.className='bpcert';i.onload=function(){document.head.appendChild(st);window.print()};rp.appendChild(i);
- addEventListener('afterprint',function f(){removeEventListener('afterprint',f);st.remove();rp.innerHTML=''});i.src=r.cv.toDataURL('image/png')}
+/* A4 আড়াআড়ি PDF সরাসরি বানায়, প্রিন্ট সেটিংসের ওপর নির্ভর করে না */
+function pdfBlob(cv){var bin=atob(cv.toDataURL('image/jpeg',.95).split(',')[1]),parts=[],off=[],len=0;
+ function put(t){var u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i)&255;parts.push(u);len+=u.length}
+ function obj(n,t){off[n]=len;put(n+' 0 obj\n'+t+'\nendobj\n')}
+ var draw='q 841.89 0 0 595.28 0 0 cm /I Do Q';
+ put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
+ obj(4,'<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+bin.length+'>>\nstream\n'+bin+'\nendstream');
+ obj(5,'<</Length '+draw.length+'>>\nstream\n'+draw+'\nendstream');
+ var x=len;put('xref\n0 6\n0000000000 65535 f \n');for(var n=1;n<6;n++)put(('000000000'+off[n]).slice(-10)+' 00000 n \n');
+ put('trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
+function pdf(r){var a=document.createElement('a');a.href=URL.createObjectURL(pdfBlob(r.cv));a.download=r.name.replace(/png$/,'pdf');document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},4000)}
 function card(){var t=iso(new Date()),s='width:100%;margin:6px 0';
  return '<div class="card"><h2>🏅 অগ্রগতি সনদ</h2><label>ডিজাইন</label><select id="cts" style="'+s+'"><option value="c">ক্লাসিক (বর্ডার)</option><option value="m">আধুনিক (সিল ও ঢেউ)</option></select><label>সময়কাল</label><select id="ctk" style="'+s+'">'+P.map(function(p){return'<option value="'+p[0]+'"'+(p[0]==='m'?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'
  +'<div id="ct1"><label>যে তারিখের দিন/সপ্তাহ/মাস চান</label><input type="date" id="ctd" value="'+t+'" style="'+s+'"></div>'
