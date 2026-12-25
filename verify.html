@@ -1,0 +1,8 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>সনদ যাচাই</title>
+<style>body{font-family:system-ui,sans-serif;text-align:center;background:#eef7f0;color:#14235c;padding:24px}#t{font-size:72px}a{display:inline-block;margin-top:24px;padding:14px 28px;background:#14235c;color:#fff;border-radius:8px;text-decoration:none}</style>
+<div id="t">⏳</div><h1 id="h">যাচাই হচ্ছে…</h1><div id="d"></div><a href="./">আপনিও শুরু করুন</a>
+<script>var id=new URLSearchParams(location.search).get('id')||'';function $(i){return document.getElementById(i)}
+function show(i,h){$('t').textContent=i;$('h').textContent=h}
+fetch('https://script.google.com/macros/s/AKfycbyzjJd_Rxgk_djtQooisdEUpWjUXCbQnQPYgbeLGvp_Thg1nPkjMVkWvPYq6n9zczAO/exec?s=1&id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(j){
+if(j.s!=='yes')return show(j.s==='wait'?'⏳':'❌',j.s==='wait'?'এখনো অনুমোদন হয়নি':'এই সনদ পাওয়া যায়নি');show('✅','সনদটি অনুমোদিত');
+[j.d.name,j.d.title,j.d.period,'গড় নম্বর: '+j.d.avg,'পরীক্ষা: '+j.d.exams,'সনদ নং: '+id].forEach(function(x){var p=document.createElement('p');p.textContent=x;$('d').appendChild(p)})}).catch(function(){show('⚠️','যাচাই করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')})</script>
