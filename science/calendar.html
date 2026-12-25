@@ -1,0 +1,55 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ক্যালেন্ডার ল্যাব</title>
+<style>body{margin:auto;max-width:460px;padding:12px;background:#eef2fb;color:#14203a;font:15px/1.6 system-ui,sans-serif}h1{font-size:20px;margin:4px 0}
+button,select,input{padding:9px;font:inherit;border:1px solid #d5dbe8;border-radius:11px;background:#fff;color:#14203a;min-width:0}button{font-weight:600}button.on{background:#4f35c9;color:#fff}
+.t{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}.f{display:flex;gap:6px;flex-wrap:wrap}.f>*{flex:1}#s{height:330px;background:#fff;border-radius:14px;margin:8px 0;overflow:hidden}
+.c{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0}.c button{display:block;width:100%;text-align:left;margin:5px 0}</style></head><body>
+<a href="manosik.html">← মানসিক ল্যাব</a><h1>📅 ক্যালেন্ডার ল্যাব</h1><div class="t" id="tabs"></div><div class="f" id="f"></div><div id="s"></div><div class="c" id="o"></div><div class="c" id="z"></div>
+<script src="../ict/three.min.js"></script><script>
+const $=i=>document.getElementById(i),T=THREE,bn=v=>String(v).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),mod=(a,b)=>((a%b)+b)%b;
+const D=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'],Mn=['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'];
+const mk=(y,m,d)=>{const t=new Date(Date.UTC(2000,0,1));t.setUTCFullYear(y,m,d);return t},wd=(y,m,d)=>mk(y,m,d).getUTCDay(),len=(y,m)=>mk(y,m+1,0).getUTCDate(),leap=y=>y%4==0&&y%100!=0||y%400==0;
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xffffff);$('s').appendChild(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(32,1,.1,200);
+function tile(t,col,x,y,z=0,w=.92){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,128,128);g.fillStyle=col=='#eef2fb'||col=='#f59e0b'?'#14203a':'#fff';g.textAlign='center';g.textBaseline='middle';
+ String(t).split('\n').forEach((l,i,a)=>{g.font=`bold ${a.length>1?34:48}px sans-serif`;g.fillText(l,64,66+(i-(a.length-1)/2)*42,122)});
+ const side=new T.MeshBasicMaterial({color:0x94a3b8}),m=new T.Mesh(new T.BoxGeometry(w,w,.2+z),[side,side,side,side,new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}),side]);m.position.set(x,y,z/2);S.add(m)}
+const base='#eef2fb',hi='#f59e0b',st='#4f35c9',dk='#14203a';
+function paint(){while(S.children.length){const m=S.children[0];S.remove(m);m.geometry.dispose();m.material.forEach(a=>{a.map&&a.map.dispose()})}}
+function view(h){const w=$('s').clientWidth;R.setSize(w,330);C.aspect=w/330;const d=h/2/Math.tan(16*Math.PI/180)/Math.min(1,C.aspect);C.position.set(0,-d*.35,d);C.lookAt(0,0,0);R.render(S,C)}
+const ring=(names,a,b)=>names.forEach((n,i)=>{const r=names.length>7?3.6:3,t=Math.PI/2-i*2*Math.PI/names.length;tile(n,i==b?hi:i==a?st:base,r*Math.cos(t),r*Math.sin(t),i==b?.7:0,names.length>7?1.25:1.1)});
+const V={y:2026,m:7,d:1,from:5,n:145,dir:1,yr:2026,today:4,a:'1989-01-26',b:'2023-11-26',mm:0,mn:100};
+const field=(k,type,opts)=>{let e;if(opts){e=document.createElement('select');opts.forEach(([v,t])=>e.add(new Option(t,v)))}else{e=document.createElement('input');e.type=type}e.value=V[k];e.onchange=()=>{let v=e.value;if(type=='number'){v=Math.round(+v)||0;v=k=='n'||k=='mn'?Math.min(100000,Math.max(0,v)):Math.min(9999,Math.max(1,v))}else if(opts)v=+v;if(v!=='')V[k]=v;e.value=V[k];draw()};$('f').appendChild(e)};
+const DO=D.map((d,i)=>[i,d]),MO=Mn.map((m,i)=>[i,m]);
+let tab=0,qi=0,pick=-1;
+function draw(){paint();let h=8.5,o='';
+ if(tab==0){const {y,m}=V,f=wd(y,m,1),n=len(y,m),d=Math.min(V.d,n),w=wd(y,m,d),list=[];D.forEach((x,i)=>tile(x,dk,i-3,3.1));
+  for(let i=1;i<=n;i++){const k=f+i-1,same=k%7==w;if(same)list.push(i);tile(bn(i),i==d?st:same?hi:base,k%7-3,2-Math.floor(k/7),same?.5:0)}
+  o=`<b>${bn(list.join(', '))} তারিখ = ${W[w]}বার</b><br>প্রতি ৭ দিন পর একই বার। উপরে তারিখ বদলে দেখুন।`;h=9}
+ if(tab==1){const r=V.n%7,to=mod(V.from+V.dir*r,7);ring(D,V.from,to);tile((V.dir>0?'+':'−')+bn(r),dk,0,0);o=`${bn(V.n)} ÷ ৭, ভাগশেষ ${bn(r)}<br><b>${W[V.from]}বার ${V.dir>0?'+':'−'} ${bn(r)} = ${W[to]}বার</b><br>"৬৫তম দিন" বললে আগে ১ বাদ দিন (ব্যবধান ৬৪)।`}
+ if(tab==2){const y=V.yr,a=wd(y,0,1),b=wd(y,11,31);let n=y+1;while(leap(n)!=leap(y)||wd(n,0,1)!=a)n++;
+  Mn.forEach((x,i)=>tile(x+'\n'+D[wd(y,i,1)],i==1&&leap(y)?hi:base,(i%4-1.5)*1.6,(1-Math.floor(i/4))*1.6,i==1&&leap(y)?.6:0,1.45));h=7;
+  o=`<b>${bn(y)}: ${leap(y)?'অধিবর্ষ (৩৬৬ দিন)':'সাধারণ বছর (৩৬৫ দিন)'}</b><br>১ জানুয়ারি ${D[a]}, ৩১ ডিসেম্বর ${D[b]}<br>একই ক্যালেন্ডার আবার: ${bn(n)}<br>নিয়ম: ৪ দিয়ে বিভাজ্য হলে লিপইয়ার, তবে শতাব্দী বছরকে ৪০০ দিয়ে বিভাজ্য হতে হবে।`}
+ if(tab==3){const L=['গত পরশু','গতকাল','আজ','আগামী\nকাল','আগামী\nপরশু'];L.forEach((l,i)=>{const x=(i-2)*1.45;tile(l,dk,x,1,0,1.35);tile(D[mod(V.today+i-2,7)],i==2?st:base,x,-.6,i==2?.6:0,1.35)});h=7.6;o=`<b>আজ ${W[V.today]}বার</b><br>সামনে গেলে যোগ, পেছনে গেলে বিয়োগ। "পরশুর পরের দিন" = আজ থেকে ৩ দিন।`}
+ if(tab==4){const A=new Date(V.a),B=new Date(V.b);if(B<A)o='দ্বিতীয় তারিখটি জন্মতারিখের পরের হতে হবে।';else{let y=B.getUTCFullYear()-A.getUTCFullYear(),m=B.getUTCMonth()-A.getUTCMonth(),d=B.getUTCDate()-A.getUTCDate();
+   if(d<0){m--;d+=30}if(m<0){y--;m+=12}[['বছর',y],['মাস',m],['দিন',d]].forEach(([l,v],i)=>{tile(l,dk,(i-1)*2,-2,0,1.6);tile(bn(v),i?base:hi,(i-1)*2,0,Math.min(v,31)/12+.2,1.6)});
+   o=`<b>বয়স: ${bn(y)} বছর ${bn(m)} মাস ${bn(d)} দিন</b> (ধার নিলে ১ মাস = ৩০ দিন)<br>জন্মদিনটিও গুনলে (বইয়ের নিয়ম): আরও ১ দিন।`}h=7}
+ if(tab==5){const to=mod(V.mm+V.mn,12);ring(Mn,V.mm,to);tile('+'+bn(V.mn%12),dk,0,0,0,1.25);h=10;
+  o=`<b>${Mn[V.mm]} থেকে ${bn(V.mn)} মাস পর: ${Mn[to]}</b><hr><b>বিশেষ দিন</b><br>`+[['ভাষা আন্দোলন',1952,1,21],['পতাকা দিবস',1971,2,2],['৭ মার্চের ভাষণ',1971,2,7],['কালরাত্রি',1971,2,25],['স্বাধীনতা দিবস',1971,2,26],['মুজিবনগর সরকার গঠন',1971,3,10],['সরকারের শপথ',1971,3,17],['বুদ্ধিজীবী দিবস',1971,11,14],['বিজয় দিবস',1971,11,16],['স্বদেশ প্রত্যাবর্তন',1972,0,10],['১৫ আগস্ট',1975,7,15]].map(([n,y,m,d])=>`${n}, ${bn(d)} ${Mn[m]} ${bn(y)}: ${D[wd(y,m,d)]}`).join('<br>')}
+ $('o').innerHTML=o;view(h)}
+function controls(){$('f').innerHTML='';if(tab==0){field('y','number');field('m','',MO);field('d','',[...Array(31)].map((_,i)=>[i+1,bn(i+1)]))}
+ if(tab==1){field('from','',DO);field('n','number');field('dir','',[[1,'দিন পর'],[-1,'দিন আগে']])}if(tab==2)field('yr','number');if(tab==3)field('today','',DO);
+ if(tab==4){field('a','date');field('b','date')}if(tab==5){field('mm','',MO);field('mn','number')}}
+const W=['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'];
+const Q=[
+[['মাসের ২য় দিন সোমবার হলে ১৮তম দিন?',['মঙ্গল','রবি','বুধ','সোম'],2],['১ অক্টোবর রবিবার হলে ১ নভেম্বর?',['বুধ','সোম','বৃহস্পতি','মঙ্গল'],0],['৩১ দিনের মাস বৃহস্পতিবারে শুরু, শুক্র-শনি ছুটি। মোট ছুটি?',['৮','১০','৯','৫'],1]],
+[['আজ শুক্রবার, ১৪৫ দিন পর?',['বুধ','মঙ্গল','বৃহস্পতি','শুক্র'],0],['আজ রবিবার, ৩৫৩ দিন পর?',['শুক্র','মঙ্গল','বুধ','বৃহস্পতি'],2],['আজ শুক্রবার, ২৪ দিন আগে?',['শুক্র','সোম','মঙ্গল','বুধ'],2],['আজ মঙ্গলবার, ৩৫৯ দিন আগে?',['রবি','বৃহস্পতি','সোম','মঙ্গল'],0]],
+[['কোনটি অধিবর্ষ?',['২১০০','১৯৯৫','২০২০'],2],['৩০০ বছরে কয়টি লিপইয়ার?',['৭৪','৭৩','৭২','৭৫'],2],['৮ ফেব্রু ২০০৫ মঙ্গলবার হলে ৮ ফেব্রু ২০০৪?',['মঙ্গল','সোম','রবি','বুধ'],2],['২০২৪-এর ক্যালেন্ডার আবার কবে?',['২০৩০','২০৫২','২০৪৮','২০৩৬'],1]],
+[['আগামী পরশুর পরের দিন রবিবার হলে গতকালের আগের দিন?',['রবি','মঙ্গল','বুধ','শনি'],1],['গতকালের আগের দিন সোমবার হলে আগামীকালের পরের তৃতীয় দিন?',['বৃহস্পতি','রবি','শনি','শুক্র'],1]],
+[['জন্ম ১২-০৬-১৯৮২, সার্টিফিকেটে ২০-১০-১৯৮৫। বয়স কত কম দেখানো?',['৩ বছর ৪ মাস ৭ দিন','২ বছর ৮ মাস ৪ দিন','৩ বছর ৪ মাস ৮ দিন','৩ বছর ৮ মাস ৪ দিন'],2]],
+[['এখন জানুয়ারি, ১০০ মাস পর?',['মে','মার্চ','এপ্রিল','ফেব্রুয়ারি'],0],['এখন জুন, ১০০ মাস পর?',['জানুয়ারি','এপ্রিল','জুন','অক্টোবর'],3]]];
+function quiz(){const a=Q[tab],q=a[qi%a.length];$('z').innerHTML=`<b>MCQ ${bn(qi%a.length+1)}/${bn(a.length)}: ${q[0]}</b>`;
+ q[1].forEach((t,i)=>{const e=document.createElement('button');e.textContent=(pick>=0?(i==q[2]?'✅ ':i==pick?'❌ ':''):'')+t;e.onclick=()=>{if(pick<0){pick=i;quiz()}};$('z').appendChild(e)});
+ const x=document.createElement('button');x.textContent='পরের প্রশ্ন →';x.onclick=()=>{qi++;pick=-1;quiz()};$('z').appendChild(x)}
+function show(i){tab=i;qi=0;pick=-1;$('tabs').innerHTML='';['মাস','আগে/পরে','বছর','গতকাল-কাল','বয়স','বিবিধ'].forEach((n,j)=>{const e=document.createElement('button');e.textContent=n;if(i==j)e.className='on';e.onclick=()=>show(j);$('tabs').appendChild(e)});controls();draw();quiz()}
+addEventListener('resize',draw);show(0);
+</script></body></html>
