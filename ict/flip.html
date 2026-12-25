@@ -1,0 +1,23 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>লজিক গেট</title><script>try{document.documentElement.dataset.theme=localStorage.getItem('ict-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script><style>
+:root{--bg:#0e1424;--c:#1a2338;--f:#eef1fa;--l:#2c3750;color-scheme:dark}:root[data-theme=light]{--bg:#f3f5fb;--c:#fff;--f:#16203a;--l:#d5daea;color-scheme:light}
+body{margin:0 auto;max-width:560px;padding:12px;background:var(--bg);color:var(--f);font:16px/1.6 system-ui,sans-serif}a{color:#3b7ded}
+button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--l);background:var(--c);color:var(--f)}button.on{background:#2563eb;color:#fff}
+.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin:10px 0}h3{margin:0 0 6px;font-size:16px}
+table{width:100%;border-collapse:collapse;text-align:center}td,th{border:1px solid var(--l);padding:4px}tr.now{background:#2563eb;color:#fff}
+#q button{display:inline-block;margin:4px 6px 4px 0}svg{width:100%}</style></head><body>
+<a href="index.html">← ICT ল্যাব</a><h2>Flip-flop</h2><p id="prog"></p><div id="tabs"></div><div class="card"><h3>১. সহজ ব্যাখ্যা</h3><div id="ex"></div></div><div class="card"><h3>২. নিজে চালান</h3><div id="play"></div></div><div class="card"><h3>৩. মনে রাখার কৌশল</h3><div id="tip"></div></div><div class="card"><h3>৪. ছোট পরীক্ষা</h3><div id="q"></div></div><script>const KEY='flip-done';
+function ff(n,ins,next,ex,tip){return{n,ex,tip,
+play(box){let Q=0,v=ins.map(()=>0);const draw=(msg='')=>{box.textContent='';ins.forEach((k,i)=>{const b=el('button',k+' = '+v[i],()=>{v[i]^=1;draw()});b.className=v[i]?'on':'';box.append(b,' ')});box.append(el('button','⏱ ক্লক দিন',()=>{const r=next(Q,...v);if(r===null)draw('নিষিদ্ধ অবস্থা: S=R=1');else{const old=Q;Q=r;draw(`Q: ${old} → ${Q}`)}}));const o=el('p',`আউটপুট Q = ${Q} ${Q?'🟡':'⚪'}`);box.append(o,el('p',msg||'ইনপুট বদলে ক্লক দিন।'))};draw()},
+q(){const all=[];for(let Q=0;Q<2;Q++)for(let m=0;m<1<<ins.length;m++){const v=ins.map((_,i)=>m>>(ins.length-1-i)&1),r=next(Q,...v);if(r!==null)all.push([`Q=${Q}, ${ins.map((k,i)=>k+'='+v[i]).join(', ')}। ক্লকের পর Q কত?`,['0','1'],r,tip])}return[...mix(all),[`${n} flip-flop-এর ক্ষেত্রে কোনটি সঠিক?`,[tip,'ক্লক ছাড়াই Q বদলায়','Q সব সময় ০ থাকে'],0,ex]].slice(-5)}}}
+const T=[
+ff('SR',['S','R'],(q,s,r)=>s&&r?null:s?1:r?0:q,'S মানে Set (১ বসাও), R মানে Reset (০ বসাও)। দুটোই ০ হলে আগের মান মনে রাখে।','00 আগেরটি, 10 হলে ১, 01 হলে ০, 11 নিষিদ্ধ।'),
+ff('D',['D'],(q,d)=>d,'ক্লক এলে D-তে যা আছে, Q সেটিই ধরে রাখে। D মানে Data বা Delay।','Q-এর পরের মান = D।'),
+ff('JK',['J','K'],(q,j,k)=>j&&k?1-q:j?1:k?0:q,'SR-এর উন্নত রূপ। J=K=1 নিষিদ্ধ নয়, বরং Q উল্টে যায়।','00 আগেরটি, 10 হলে ১, 01 হলে ০, 11 উল্টো।'),
+ff('T',['T'],(q,t)=>t?1-q:q,'T মানে Toggle। T=1 হলে প্রতি ক্লকে Q উল্টে যায়।','T=0 আগেরটি, T=1 উল্টো। কাউন্টারে ব্যবহার হয়।')];
+const mix=a=>a.sort(()=>Math.random()-.5),lock=on=>document.querySelectorAll('.card').forEach(c=>c.hidden=on&&!c.querySelector('#q'));
+const $=i=>document.getElementById(i);let cur=0,done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const el=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;return e};
+function prog(){$('prog').textContent=`ক্লিয়ার: ${Object.keys(done).length}/${T.length}`;$('tabs').replaceChildren(...T.map((x,j)=>{const b=el('button',(done[x.n]?'✓ ':'')+x.n,()=>pick(j));b.className=j==cur?'on':'';return b}))}
+function quiz(){const z=$('q');lock(false);z.textContent='';z.append(el('p','শুরু করলে ওপরের অংশ লুকানো থাকবে।'),el('button','পরীক্ষা শুরু',()=>{lock(true);const Q=mix(T[cur].q()).slice(0,5);let i=0,s=0;(function ask(){const q=$('q');q.textContent='';if(i==Q.length){lock(false);const ok=s>=Math.ceil(Q.length*.8);if(ok){done[T[cur].n]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}prog()}q.append(el('p',`স্কোর ${s}/${Q.length}। ${ok?'ক্লিয়ার।':'ওপরের অংশ আবার দেখুন।'}`),el('button','আবার',quiz));return}
+const[t,o,a,why]=Q[i],p=el('p',`${i+1}/${Q.length}: ${t}`);q.append(p);let used=0;o.forEach((v,k)=>q.append(el('button',v,()=>{if(used++)return;if(k==a)s++;p.textContent=(k==a?'✅ সঠিক। ':'❌ ভুল, উত্তর: '+o[a]+'। ')+why;q.append(el('button','পরের',()=>{i++;ask()}))})))})()}))}
+function pick(j){cur=j;$('ex').textContent=T[j].ex;$('tip').textContent=T[j].tip;$('play').textContent='';T[j].play($('play'));prog();quiz()}pick(0);</script></body></html>

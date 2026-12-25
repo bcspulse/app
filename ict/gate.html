@@ -1,0 +1,39 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>লজিক গেট</title><script>try{document.documentElement.dataset.theme=localStorage.getItem('ict-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script><style>
+:root{--bg:#0e1424;--c:#1a2338;--f:#eef1fa;--l:#2c3750;color-scheme:dark}:root[data-theme=light]{--bg:#f3f5fb;--c:#fff;--f:#16203a;--l:#d5daea;color-scheme:light}
+body{margin:0 auto;max-width:560px;padding:12px;background:var(--bg);color:var(--f);font:16px/1.6 system-ui,sans-serif}a{color:#3b7ded}
+button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--l);background:var(--c);color:var(--f)}button.on{background:#2563eb;color:#fff}
+.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin:10px 0}h3{margin:0 0 6px;font-size:16px}
+table{width:100%;border-collapse:collapse;text-align:center}td,th{border:1px solid var(--l);padding:4px}tr.now{background:#2563eb;color:#fff}
+#q button{display:inline-block;margin:4px 6px 4px 0}svg{width:100%}</style></head><body>
+<a href="index.html">← ICT ল্যাব</a><h2>লজিক গেট</h2><p id="prog"></p><div id="tabs"></div>
+<div class="card"><h3>১. সহজ ব্যাখ্যা</h3><div id="ex"></div></div>
+<div class="card"><h3>২. সুইচ টিপে দেখুন</h3><svg id="s" viewBox="0 0 320 130" role="img" aria-label="গেটের চিত্র"></svg><div id="sw"></div><table id="tt"></table></div>
+<div class="card"><h3>৩. মনে রাখার কৌশল</h3><div id="tip"></div></div>
+<div class="card"><h3>৪. ছোট পরীক্ষা</h3><div id="q"></div></div>
+<script>
+const G=[['AND',(a,b)=>a&b,'পরপর দুটি সুইচ। দুটোই অন হলে বাতি জ্বলে।','সব ১ হলে তবেই ১। চিহ্ন: A.B'],
+['OR',(a,b)=>a|b,'পাশাপাশি দুটি সুইচ। যেকোনো একটি অন হলেই বাতি জ্বলে।','একটি ১ হলেই ১। চিহ্ন: A+B'],
+['NOT',a=>1-a,'উল্টো সুইচ। চাপলে বাতি নেভে।','যা ঢোকে তার উল্টো বের হয়। চিহ্ন: A′'],
+['NAND',(a,b)=>1-(a&b),'AND-এর ফল উল্টো। দুটোই অন হলে কেবল তখন বাতি নেভে।','সব ১ হলে ০। সর্বজনীন গেট।'],
+['NOR',(a,b)=>1-(a|b),'OR-এর ফল উল্টো। দুটোই অফ থাকলে কেবল তখন বাতি জ্বলে।','সব ০ হলে ১। সর্বজনীন গেট।'],
+['XOR',(a,b)=>a^b,'সিঁড়ির দুই সুইচের মতো: দুটি আলাদা অবস্থায় থাকলে বাতি জ্বলে।','আলাদা হলে ১। চিহ্ন: A⊕B'],
+['XNOR',(a,b)=>1-(a^b),'XOR-এর উল্টো। দুটি একই অবস্থায় থাকলে বাতি জ্বলে।','একই হলে ১।']];
+const $=i=>document.getElementById(i);let g=0,A=0,B=0,done={};try{done=JSON.parse(localStorage.getItem('gate-done'))||{}}catch(e){}
+const mix=a=>a.sort(()=>Math.random()-.5),lock=on=>document.querySelectorAll('.card').forEach(c=>c.hidden=on&&!c.querySelector('#q'));
+const one=()=>G[g][0]=='NOT';
+const rows=()=>one()?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+function view(){const[n,f]=G[g],o=f(A,B),col=v=>v?'#f59e0b':'#94a3b8';
+$('s').innerHTML=(one()?[[A,65]]:[[A,40],[B,90]]).map(([v,y])=>`<path d="M20 ${y}H115" stroke="${col(v)}" stroke-width="6"/><text x="20" y="${y-10}" fill="currentColor">${v}</text>`).join('')+`<rect x="115" y="22" width="90" height="86" rx="16" fill="#2563eb"/><text x="160" y="71" text-anchor="middle" fill="#fff" font-size="18">${n}</text><path d="M205 65H260" stroke="${col(o)}" stroke-width="6"/><circle cx="282" cy="65" r="22" fill="${col(o)}"/><text x="282" y="71" text-anchor="middle" font-size="18">${o}</text>`;
+$('sw').replaceChildren(...(one()?['A']:['A','B']).map(k=>{const v=k=='A'?A:B,b=document.createElement('button');b.textContent=k+' = '+v;b.className=v?'on':'';b.onclick=()=>{k=='A'?A^=1:B^=1;view()};return b}));
+$('tt').innerHTML='<tr><th>A</th>'+(one()?'':'<th>B</th>')+'<th>ফল</th></tr>'+rows().map(r=>`<tr class="${r[0]==A&&(one()||r[1]==B)?'now':''}">${r.map(x=>'<td>'+x+'</td>').join('')}<td>${f(...r)}</td></tr>`).join('')}
+function bank(){const[n,f,ex,tip]=G[g],Q=rows().map(r=>[`A=${r[0]}${one()?'':', B='+r[1]} হলে ${n}-এর ফল কত?`,['0','1'],f(...r),tip]);
+const names=mix(G.map(x=>x[0]).filter(x=>x!=n)).slice(0,2);const opt=mix([n,...names]);
+const C=[[`কোন গেটের কথা: “${ex}”`,opt,opt.indexOf(n),ex],[`কোন গেটের নিয়ম: “${tip.split('।')[0]}”`,opt,opt.indexOf(n),tip],[`${n} গেটে ইনপুট কয়টি ধরে এখানে দেখানো হয়েছে?`,['১টি','২টি','৩টি'],one()?0:1,one()?'NOT-এর ইনপুট একটি।':'A ও B দুটি ইনপুট।']];
+return mix([...Q,...mix(C).slice(0,5-Q.length)])}
+function quiz(){const q=$('q');lock(false);q.textContent='';const b=document.createElement('button');b.textContent='পরীক্ষা শুরু';q.append('শুরু করলে ওপরের অংশ লুকানো থাকবে। ',b);b.onclick=()=>{lock(true);const Q=bank();let i=0,s=0;
+(function ask(){q.textContent='';const add=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;e.onclick=f||null;q.append(e);return e};
+if(i==5){lock(false);const ok=s>=4;if(ok){done[G[g][0]]=1;try{localStorage.setItem('gate-done',JSON.stringify(done))}catch(e){}prog()}add('p',`স্কোর ${s}/5। ${ok?'এই গেট ক্লিয়ার।':'ওপরের টেবিল আবার দেখুন।'}`);add('button','আবার',quiz);return}
+const[t,o,a,why]=Q[i],p=add('p',`${i+1}/5: ${t}`);let used=0;o.forEach((v,k)=>add('button',v,()=>{if(used++)return;if(k==a)s++;p.textContent=(k==a?'✅ সঠিক। ':'❌ ভুল, উত্তর: '+o[a]+'। ')+why;add('button','পরের',()=>{i++;ask()})}))})()}}
+function prog(){$('prog').textContent=`ক্লিয়ার: ${Object.keys(done).length}/7`;$('tabs').replaceChildren(...G.map((x,j)=>{const b=document.createElement('button');b.textContent=(done[x[0]]?'✓ ':'')+x[0];b.className=j==g?'on':'';b.onclick=()=>pick(j);return b}))}
+function pick(j){g=j;A=B=0;$('ex').textContent=G[j][2];$('tip').textContent=G[j][3];prog();view();quiz()}pick(0);
+</script></body></html>
