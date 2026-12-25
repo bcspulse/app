@@ -1,10 +1,10 @@
-var C = 'examPulse-v109';
+var C = 'examPulse-v110';
 var H = 'ep-heavy-v1'; // change only when an OCR/PDF file itself changes
 var HEAVY = ['./pdf_min.js', './pdf_worker_min.js', './tesseract.min.js', './worker.min.js', './tesseract-core-simd.wasm.js', './tesseract-core.wasm.js', './ben.traineddata', './eng.traineddata'];
 function warm() { return caches.open(H).then(function (c) { return Promise.all(HEAVY.map(function (u) { return c.match(u).then(function (m) { return m || c.add(u).catch(function () {}); }); })); }); }
 var CORE = ['./science/ghori.html','./science/manosik.html','./science/chitro.html','./science/calendar.html','./science/index.html','./science/jantrik.html','./science/physiology.html','./science/heart-3d.html','./science/anatomy-3d.html','./science/app.js','./science/models.js','./science/models4.js','./science/motor.js','./science/heart.js','./science/more.js','./science/more2.js','./science/more3.js','./science/models2.js','./science/models3.js','./ict/three.min.js','./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './book.html', './jobs.html', './map.html', './news.html', './backup.html', './library.html'];
 
-var MUST = ['./', './index.html', './js/app-01.js', './js/app-02.js', './js/app-03.js', './js/app-04.js', './js/app-05.js', './js/app-06.js', './js/app-07.js', './js/app-08.js', './js/app-09.js', './js/app-10.js', './js/app-11.js', './js/app-12.js', './js/app-13.js', './js/header.js', './js/cert.js', './js/qr.js'];
+var MUST = ['./', './tala.js', './index.html', './js/app-01.js', './js/app-02.js', './js/app-03.js', './js/app-04.js', './js/app-05.js', './js/app-06.js', './js/app-07.js', './js/app-08.js', './js/app-09.js', './js/app-10.js', './js/app-11.js', './js/app-12.js', './js/app-13.js', './js/header.js', './js/cert.js', './js/qr.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
