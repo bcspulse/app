@@ -1,4 +1,4 @@
-var C = 'examPulse-v86';
+var C = 'examPulse-v88';
 var H = 'ep-heavy-v1'; // change only when an OCR/PDF file itself changes
 var HEAVY = ['./pdf_min.js', './pdf_worker_min.js', './tesseract.min.js', './worker.min.js', './tesseract-core-simd.wasm.js', './tesseract-core.wasm.js', './ben.traineddata', './eng.traineddata'];
 function warm() { return caches.open(H).then(function (c) { return Promise.all(HEAVY.map(function (u) { return c.match(u).then(function (m) { return m || c.add(u).catch(function () {}); }); })); }); }
