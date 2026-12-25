@@ -1,6 +1,6 @@
 /* BCS Pulse: অগ্রগতি সনদ */
 (function(){
-var VURL='https://script.google.com/macros/s/AKfycbwAZ_n19YF8RdHF2b5VtiGfUR7-Nwm4iU3jWgCAEyqiMTNgEUdRSJwsgoXo5Q0zl_tS/exec'; /* Apps Script-এর Web app URL এখানে বসান (শেষে /exec) */
+var VURL='https://script.google.com/macros/s/AKfycbyzjJd_Rxgk_djtQooisdEUpWjUXCbQnQPYgbeLGvp_Thg1nPkjMVkWvPYq6n9zczAO/exec'; /* Apps Script-এর Web app URL এখানে বসান (শেষে /exec) */
 var P=[['d','দৈনিক'],['w','সাপ্তাহিক'],['m','মাসিক'],['q','ত্রৈমাসিক'],['h','ষান্মাসিক'],['y','বার্ষিক'],['c','তারিখ থেকে তারিখ']];
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function el(i){return document.getElementById(i)}
