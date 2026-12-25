@@ -1,6 +1,7 @@
 /* BCS Pulse: অগ্রগতি সনদ */
 (function(){
 var VURL='https://script.google.com/macros/s/AKfycbyzjJd_Rxgk_djtQooisdEUpWjUXCbQnQPYgbeLGvp_Thg1nPkjMVkWvPYq6n9zczAO/exec'; /* Apps Script-এর Web app URL এখানে বসান (শেষে /exec) */
+var PAGE='https://bcspulse.github.io/app/verify.html';
 var P=[['d','দৈনিক'],['w','সাপ্তাহিক'],['m','মাসিক'],['q','ত্রৈমাসিক'],['h','ষান্মাসিক'],['y','বার্ষিক'],['c','তারিখ থেকে তারিখ']];
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function el(i){return document.getElementById(i)}
@@ -33,13 +34,16 @@ function make(){
   var rec={id:id,name:name,title:title,period:period,exams:E.length.toLocaleString('bn-BD'),avg:Math.round(sum/E.length).toLocaleString('bn-BD')+'%',pass:pass.toLocaleString('bn-BD'),best:best,issued:today};
   var SB=Object.keys(sub).map(function(n){return[n,Math.round(sub[n][0]/sub[n][1])]});
   msg.textContent='আবেদন জমা হচ্ছে…';
-  return timed(fetch(VURL,{method:'POST',body:JSON.stringify(rec)}).then(function(x){return x.text()})).then(function(t){
+  return smallSign().then(function(sg){if(sg)rec.sign=sg;return timed(fetch(VURL,{method:'POST',body:JSON.stringify(rec)}).then(function(x){return x.text()}))}).then(function(t){
    if(t!=='ok'){msg.textContent='আবেদন জমা হয়নি। আবার চেষ্টা করুন।';return}
    rec.sub=SB;keep(rec);msg.textContent='✅ আবেদন জমা হয়েছে। অনুমোদনের পরে নিচের বাটন থেকে ডাউনলোড করুন।'
   }).catch(function(){msg.textContent='আবেদন জমা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'})}
+/* স্বাক্ষর ছোট করে আবেদনের সাথে সার্ভারে পাঠানো হয় */
+function smallSign(){var s='';try{s=localStorage.getItem('ep_sign')||''}catch(x){}
+ return img(s).then(function(i){if(!i)return'';var z=Math.min(1,240/i.width,100/i.height),c=document.createElement('canvas');c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/png')})}
 /* শিটে টিক থাকলে তবেই সনদ আঁকা হয়, তথ্যও শিট থেকে আসে */
 function draw(d,vq){
- var sg='';try{sg=localStorage.getItem('ep_sign')||''}catch(x){}
+ var sg=/^data:image\//.test(d.sign||'')?d.sign:'';if(!sg)try{sg=localStorage.getItem('ep_sign')||''}catch(x){}
  var sty=(el('cts')||{}).value||'c';
  return Promise.all([img(sg),img(window.ehQR&&ehQR.src)]).then(function(im){
   var cv=document.createElement('canvas');cv.width=1684;cv.height=1191;var g=cv.getContext('2d');g.scale(1.5,1.5);
@@ -62,7 +66,7 @@ function draw(d,vq){
    if(i<3)return tx(stats[i][1],cx,y+32,26,NV,'800',w);
    font(15,'700');wrap(best,w).forEach(function(l,n){tx(l,cx,y+23+n*19,15,NV,'700',w)})}
   function sign(cx,y){if(im[0]){var z=Math.min(180/im[0].width,70/im[0].height);g.drawImage(im[0],cx-im[0].width*z/2,y-4-im[0].height*z,im[0].width*z,im[0].height*z)}line(cx-95,y,190,NV);tx('স্বাক্ষর',cx,y+22,13)}
-  var qi=vq||im[1],cap=vq?'সনদের তথ্য':'অ্যাপ খুলুন';
+  var qi=vq||im[1],cap=vq?'স্ক্যান করে যাচাই করুন':'অ্যাপ খুলুন',addr='যাচাই: '+PAGE.replace('https://','');
   g.fillStyle=modern?'#f7f7f8':'#fffdf7';g.fillRect(0,0,1123,794);
   if(modern){
    g.lineWidth=.8;g.strokeStyle='rgba(20,35,92,.22)';
@@ -72,7 +76,7 @@ function draw(d,vq){
    L(name,215,40,NV,'700');L('এই সময়ে পরীক্ষা দিয়ে অর্জন করেছেন',252,17,'#555');
    L(title,310,36,'#c0272d','800');L(period,345,16,'#555');L(LV[1]+' সনদ • অ্যাপে অনুশীলনের ফলাফল',370,13,GD,'800');
    line(X,380,600,'#d5d5da');for(var j=0;j<3;j++)stat(j,X+60+j*120,410,110);stat(3,X+480,410,215);line(X,475,600,'#d5d5da');
-   sign(555,612);tx('প্রদানের তারিখ: '+today,X,680,13,'#555','400',600,F,'left');tx(no,X,702,13,'#555','400',600,F,'left');
+   sign(555,612);tx('প্রদানের তারিখ: '+today,X,680,13,'#555','400',600,F,'left');tx(no,X,702,13,'#555','400',600,F,'left');tx(addr,X,724,13,NV,'700',480,F,'left');
    if(qi){g.drawImage(qi,953,590,110,110);tx(cap,1008,716,12)}
   }else{
    [[22,9,NV],[36,2,GD],[43,1,GD]].forEach(function(b){g.strokeStyle=b[2];g.lineWidth=b[1];g.strokeRect(b[0],b[0],1123-2*b[0],794-2*b[0])});
@@ -87,7 +91,7 @@ function draw(d,vq){
    for(var m=0;m<4;m++){stat(m,231+m*220,458,200);if(m)line(121+m*220,445,1,'#d8c58f',70)}
    if(qi){g.drawImage(qi,506,572,110,110);tx(cap,561,696,12)}
    seal(220,625,72);sign(893,660);
-   tx(LV[1]+' সনদ • অ্যাপে অনুশীলনের ফলাফল',561,545,15,GD,'800');tx('প্রদানের তারিখ: '+today,561,722,13,'#555');tx(no,561,741,11,'#777');
+   tx(LV[1]+' সনদ • অ্যাপে অনুশীলনের ফলাফল',561,545,15,GD,'800');tx('প্রদানের তারিখ: '+today,561,722,13,'#555');tx(no+'   •   '+addr,561,742,11,'#555','400',900);
   }
   return{cv:cv,name:'certificate-'+d.id+'.png',title:title}})}
 function get(id,kind){var msg=el('ctm');msg.textContent='অনুমোদন যাচাই হচ্ছে…';
@@ -146,7 +150,8 @@ function track(st){if(st==='no')return'<small>❌ আবেদন পাওয�
 function mark(id,st){var L=reqs(),ch=false;L.forEach(function(q){if(q.id===id&&q.st!==st){q.st=st;ch=true}});if(!ch)return false;try{localStorage.setItem('ep_certreq',JSON.stringify(L))}catch(x){}var b=el('ctl');if(b)b.innerHTML=list();return true}
 function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<70;i++){var p=document.createElement('i');p.style.cssText='position:fixed;top:-12px;width:8px;height:12px;z-index:9999;pointer-events:none;left:'+Math.random()*100+'vw;background:hsl('+Math.random()*360+',90%,55%)';document.body.appendChild(p);p.animate([{transform:'none'},{transform:'translate('+(Math.random()*120-60)+'px,105vh) rotate(720deg)'}],{duration:1800+Math.random()*1500,fill:'forwards'});setTimeout(p.remove.bind(p),3400)}}
 function sync(){reqs().filter(function(q){return q.st!=='yes'}).slice(0,5).forEach(function(q){fetch(VURL+'?s=1&id='+encodeURIComponent(q.id)).then(function(x){return x.json()}).then(function(j){if(mark(q.id,j.s)&&j.s==='yes'){party();if(window.toast)toast('🎉 আপনার সনদ অনুমোদিত হয়েছে')}}).catch(function(){})})}
-function vlink(id){var web=location.protocol==='https:'&&!/localhost|appassets/.test(location.hostname);return web?new URL('verify.html?id='+encodeURIComponent(id),location.href).href:VURL+'?id='+encodeURIComponent(id)}
+function vlink(id){return PAGE+'?id='+encodeURIComponent(id)}
+window.bpCert={api:VURL,draw:draw,pdf:pdf,vlink:vlink};
 function share(r){r.cv.toBlob(function(b){var f=new File([b],r.name,{type:'image/png'}),m=el('ctm');
  if(!navigator.canShare||!navigator.canShare({files:[f]})){m.textContent='এই ফোনে সরাসরি শেয়ার হয় না। ছবিটি নামিয়ে শেয়ার করুন।';return}
  m.innerHTML='<button class="btn">📤 ফেসবুক/হোয়াটসঅ্যাপে পাঠান</button>';m.firstChild.onclick=function(){navigator.share({files:[f],title:r.title}).catch(function(){})}})}
