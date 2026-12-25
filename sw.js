@@ -1,4 +1,4 @@
-var C = 'examPulse-v88';
+var C = 'examPulse-v89';
 var H = 'ep-heavy-v1'; // change only when an OCR/PDF file itself changes
 var HEAVY = ['./pdf_min.js', './pdf_worker_min.js', './tesseract.min.js', './worker.min.js', './tesseract-core-simd.wasm.js', './tesseract-core.wasm.js', './ben.traineddata', './eng.traineddata'];
 function warm() { return caches.open(H).then(function (c) { return Promise.all(HEAVY.map(function (u) { return c.match(u).then(function (m) { return m || c.add(u).catch(function () {}); }); })); }); }
@@ -52,7 +52,7 @@ self.addEventListener('fetch', function (e) {
     return new Response('<meta charset="utf-8"><meta name="viewport" content="width=device-width"><p>অফলাইন: এই পেজটি এখনো সেভ হয়নি। ইন্টারনেট চালু করে আবার খুলুন।</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
   function fromCache() {
-    return caches.match(req).then(function (m) {
+    return caches.match(req, { ignoreSearch: /\/news\.html$/.test(new URL(req.url).pathname) }).then(function (m) {
       if (m || req.mode !== 'navigate') return m || null;
       var p = new URL(req.url).pathname, root = new URL('./', location).pathname;
       return p === root || p === root + 'index.html' ? caches.match('./index.html') : offline();

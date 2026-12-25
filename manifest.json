@@ -112,5 +112,14 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "news.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
