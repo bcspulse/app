@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>যান্ত্রিক ল্যাব</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+#c[hidden]{display:none}
+:root{--bg:#eef2fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#080e1f;--card:#121b33;--ink:#e8edf5;--mut:#93a1b8;--line:#22304d}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Bengali",sans-serif}
+main{max-width:460px;margin:auto;padding:12px}
+h1{font-size:19px;margin:4px 0}h2{font-size:15px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;margin:8px 0}
+.big{width:100%;padding:16px;border:0;border-radius:14px;font:700 17px inherit;margin:8px 0}#back{border:0;background:none;color:var(--mut);padding:8px 0;font:inherit}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tabs button{padding:10px 0;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:600 14px inherit}
+.tabs button[aria-pressed=true],.chip.new,.big.new{background:linear-gradient(135deg,#2349c4,#7c3aed);color:#fff}
+#c{width:100%;height:300px;display:block;touch-action:pan-y;border-radius:14px;background:#10193a}
+input[type=range]{width:100%}label{display:block;font-size:13px}
+#out{font-weight:700;margin-top:6px}small{color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px;background:var(--card)}
+</style></head><body><main>
+<div><a href="index.html">← বিজ্ঞান ল্যাব</a><h1>🔧 যান্ত্রিক ল্যাব</h1>
+<small>আঙুল দিয়ে ডানে-বামে টানলে মডেল ঘুরবে।</small>
+<div class="tabs" style="margin:10px 0"><button data-m="lever">লিভার</button><button data-m="pulley">কপিকল</button><button data-m="gear">গিয়ার</button><button data-m="belt">বেল্ট</button><button data-m="spring">স্প্রিং</button><button data-m="screw">স্ক্রু</button><button data-m="tools">যন্ত্রপাতি</button><button data-m="quiz">MCQ</button></div>
+<canvas id="c"></canvas>
+<div class="card" id="panel"><div id="ctl"></div><div id="out" aria-live="polite"></div></div>
+</div>
+</main>
+<script src="../ict/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),cv=$('#c'),ctl=$('#ctl'),out=$('#out');
+const bn=n=>String(Math.round(n*10)/10).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+let R,S,C,G,tick=()=>{},ry=0,last=null;
+if(window.THREE){try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){}}
+if(R){R.setPixelRatio(Math.min(devicePixelRatio,2));S=new THREE.Scene();S.background=new THREE.Color(0x10193a);
+C=new THREE.PerspectiveCamera(40,1,.1,100);C.position.set(0,2.5,13);C.lookAt(0,0,0);
+S.add(new THREE.HemisphereLight(0xffffff,0x334466,.9));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(4,8,6);S.add(d)}
+else out.textContent='এই ডিভাইসে 3D চালু হয়নি।';
+const T=window.THREE;
+function mesh(g,col,x=0,y=0,z=0,p=G){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:col,metalness:.35,roughness:.45}));m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);
+function cyl(r,h,c,x,y,z,p){const m=mesh(new T.CylinderGeometry(r,r,h,32),c,x,y,z,p);m.rotation.x=Math.PI/2;return m}
+function rope(x1,y1,x2,y2){const l=Math.hypot(x2-x1,y2-y1),m=mesh(new T.CylinderGeometry(.04,.04,l,8),0xfde68a,(x1+x2)/2,(y1+y2)/2,0);m.rotation.z=-Math.atan2(x2-x1,y2-y1)}
+function slider(id,t,min,max,v){return `<label>${t}: <b id="${id}v"></b><input type="range" id="${id}" min="${min}" max="${max}" value="${v}"></label>`}
+const val=id=>{const v=+$('#'+id).value;$('#'+id+'v').textContent=bn(v);return v};
+const M={
+lever(){ctl.innerHTML=slider('w1','বাম ওজন (কেজি)',1,12,8)+slider('d1','বাম দূরত্ব (মি.)',1,4,3)+slider('w2','ডান ওজন (কেজি)',1,12,6)+slider('d2','ডান দূরত্ব (মি.)',1,4,4);
+ let a=0,goal=0,beam,l,r;
+ const upd=()=>{const w1=val('w1'),d1=val('d1'),w2=val('w2'),d2=val('d2'),p=w1*d1,q=w2*d2;goal=p===q?0:p>q?.22:-.22;
+  out.textContent=`${bn(w1)}×${bn(d1)} = ${bn(p)}  |  ${bn(w2)}×${bn(d2)} = ${bn(q)} → `+(p===q?'ভারসাম্য ✅':p>q?'বাম দিক নামবে':'ডান দিক নামবে');
+  if(!R)return;l.position.x=-d1;r.position.x=d2;l.scale.setScalar(.6+w1/15);r.scale.setScalar(.6+w2/15);l.position.y=.1+.5*l.scale.y;r.position.y=.1+.5*r.scale.y};
+ if(R){beam=new T.Group();G.add(beam);box(9.4,.2,1,0x94a3b8,0,0,0,beam);l=box(1,1,1,0xf97316,0,0,0,beam);r=box(1,1,1,0x22c55e,0,0,0,beam);
+  const f=mesh(new T.ConeGeometry(.8,1.4,4),0x60a5fa,0,-.8,0);f.rotation.y=Math.PI/4;box(10,.15,3,0x334155,0,-1.58,0);tick=()=>{a+=(goal-a)*.08;beam.rotation.z=a}}
+ return upd},
+pulley(){ctl.innerHTML=slider('w','ওজন (কেজি)',10,100,50)+slider('n','ভার ধরে রাখা রশি (১ বা ২)',1,2,2);
+ return()=>{const w=val('w'),n=val('n');out.textContent=`প্রয়োজনীয় বল = ${bn(w)} ÷ ${bn(n)} = ${bn(w/n)} কেজি-বল`;
+  if(!R)return;G.clear();box(8,.3,1.5,0x475569,0,3.2,0);
+  const wheel=(x,y)=>{cyl(.6,.3,0x60a5fa,x,y,0);cyl(.12,.5,0xe2e8f0,x,y,0)};
+  if(n===1){wheel(0,2.2);box(.15,.6,.15,0x94a3b8,0,2.8,.3);rope(-.6,2.2,-.6,-1);rope(.6,2.2,2.4,-1.5);box(1.3,1.3,1.3,0xf97316,-.6,-1.6,0)}
+  else{wheel(.6,2.2);box(.15,.6,.15,0x94a3b8,.6,2.8,.3);wheel(-.6,-.2);rope(-1.2,3.1,-1.2,-.2);rope(0,-.2,0,2.2);rope(1.2,2.2,2.8,-1.5);rope(-.6,-.2,-.6,-1.3);box(1.3,1.3,1.3,0xf97316,-.6,-1.9,0)}}},
+gear(){ctl.innerHTML=slider('k','গিয়ার সংখ্যা',2,4,3)+slider('s','প্রথম গিয়ারের গতি (rpm)',2,30,12);
+ let gs=[],s=12,made=0;
+ const gear=(n,c)=>{const g=new T.Group(),r=n*.09;cyl(r,.4,c,0,0,0,g);cyl(.18,.6,0xe2e8f0,0,0,0,g);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;box(.24,.15,.4,c,Math.cos(a)*(r+.08),Math.sin(a)*(r+.08),0,g).rotation.z=a}box(.12,r*.7,.45,0xffffff,0,r*.5,0,g);G.add(g);return g};
+ return()=>{const k=val('k');s=val('s');const teeth=[18,12,18,12].slice(0,k),e=s*teeth[0]/teeth[k-1];
+  out.textContent=`শেষ গিয়ার: ${k%2?'একই দিকে (ঘড়ির কাঁটার দিকে)':'উল্টো দিকে'}, ${bn(e)} rpm`;
+  if(!R||made===k)return;made=k;G.clear();const rad=teeth.map(n=>n*.09+.1),w=rad.reduce((a,b)=>a+2*b,0);let x=-w/2;
+  gs=teeth.map((n,i)=>{const g=gear(n,[0xf97316,0x22c55e,0x60a5fa,0xe879f9][i]);x+=rad[i];g.position.x=x;x+=rad[i];if(i%2)g.rotation.z=Math.PI/n;return{g,n,d:i%2?1:-1}});
+  G.scale.setScalar(Math.min(1,8/w));
+  tick=dt=>gs.forEach(o=>o.g.rotation.z+=o.d*s*teeth[0]/o.n*Math.PI/30*dt)}}};
+
+const sel=(id,t,o)=>`<label>${t}<select id="${id}">${o.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label>`;
+M.belt=()=>{ctl.innerHTML=sel('x','বেল্টের ধরন',['সোজা বেল্ট / চেইন','আড়াআড়ি (ক্রস) বেল্ট'])+slider('s','ছোট চাকা A-এর গতি (rpm)',4,40,20);
+ let made=-1,A,B,s=20,x=0;
+ return()=>{x=+$('#x').value;s=val('s');out.textContent=`বড় চাকা B: ${x?'উল্টো দিকে':'একই দিকে'}, ${bn(s/2)} rpm (ব্যাস দ্বিগুণ, তাই গতি অর্ধেক)`;
+  if(!R||made===x)return;made=x;G.clear();
+  const wheel=(px,r,c)=>{const g=new T.Group();g.position.x=px;cyl(r,.4,c,0,0,0,g);box(.15,r*1.6,.45,0xffffff,0,0,0,g);G.add(g);return g};
+  A=wheel(-3,.8,0xf97316);B=wheel(2.2,1.6,0x60a5fa);
+  if(x){rope(-3,.8,2.2,-1.6);rope(-3,-.8,2.2,1.6)}else{rope(-3,.8,2.2,1.6);rope(-3,-.8,2.2,-1.6)}
+  tick=dt=>{const w=s*Math.PI/30*dt;A.rotation.z-=w;B.rotation.z-=(x?-1:1)*w/2}}};
+M.spring=()=>{ctl.innerHTML=sel('x','সাজানোর ধরন',['একটি স্প্রিং','দুটি সিরিজে (পরপর)','দুটি প্যারালালে (পাশাপাশি)'])+slider('f','বল (কেজি-বল)',0,15,15);
+ return()=>{const x=+$('#x').value,f=val('f'),each=f/15*10/(x===2?2:1),total=x===1?each*2:each;
+  out.textContent=`মোট সংকোচন = ${bn(total)} সেমি (একটি স্প্রিং ১৫ কেজি-বলে ১০ সেমি চাপে ধরে)`;
+  if(!R)return;G.clear();
+  const coil=(y,x0,len)=>{const p=[];for(let i=0;i<=160;i++){const t=i/160,a=t*16*Math.PI;p.push(new T.Vector3(x0+t*len,y+Math.cos(a)*.5,Math.sin(a)*.5))}mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),320,.07,8),0xcbd5e1)};
+  const L=3-each/10*1.4,w=x===1?2*L:L,x0=-(w+.3)/2;box(.25,3,1.5,0x475569,x0-.15,0,0);
+  if(x===0)coil(0,x0,L);if(x===1){coil(0,x0,L);box(.15,1.3,1.2,0x60a5fa,x0+L,0,0);coil(0,x0+L,L)}if(x===2){coil(.8,x0,L);coil(-.8,x0,L)}
+  box(.25,3,1.5,0xf97316,x0+w+.15,0,0)}};
+M.screw=()=>{ctl.innerHTML=sel('x','স্ক্রু ড্রাইভার',['ফ্ল্যাট (একটি খাঁজ)','ফিলিপস (যোগ চিহ্ন)'])+sel('d','ঘোরানোর দিক',['ঘড়ির কাঁটার দিকে','ঘড়ির কাঁটার উল্টো দিকে'])+slider('h','হাতল কতটা মোটা',1,3,2);
+ return()=>{const x=+$('#x').value,d=+$('#d').value,h=val('h');out.textContent=(d?'স্ক্রু বেরিয়ে আসছে':'স্ক্রু ভেতরে ঢুকছে')+' (ডান-প্যাঁচের স্ক্রু)। হাতল মোটা হলে কম বল লাগে।';
+  if(!R)return;G.clear();const g=new T.Group();G.add(g);const up=(r,l,c,y)=>mesh(new T.CylinderGeometry(r,r,l,24),c,0,y,0,g);
+  up(.2+h*.18,1.6,0xdc2626,2.1);up(.12,1.3,0xcbd5e1,.65);up(.55,.25,0x94a3b8,-.1);box(x?.8:1,.06,.14,0x111827,0,.04,0,g);if(x)box(.14,.06,.8,0x111827,0,.04,0,g);
+  const p=[];for(let i=0;i<=200;i++){const t=i/200,a=t*14*Math.PI;p.push(new T.Vector3(Math.cos(a)*.27,-.2-t*1.8,-Math.sin(a)*.27))}mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),300,.07,6),0x94a3b8,0,0,0,g);up(.22,1.8,0x64748b,-1.1);
+  box(5,1,2.4,0x92400e,0,-2.3,0);let q=0;tick=dt=>{q=(q+dt*.25)%1;g.rotation.y+=(d?1:-1)*dt*3;g.position.y=d?q-.9:.1-q}}};
+const W=0xb45309,I=0xcbd5e1,K=0x334155,Rd=0xdc2626,Y=0xf59e0b;
+const handle=(c=W)=>box(.4,3.4,.35,c,0,-.6,0);
+const bar=(x1,y1,x2,y2,w,c,z=0)=>{const m=box(w,Math.hypot(x2-x1,y2-y1),.3,c,(x1+x2)/2,(y1+y2)/2,z);m.rotation.z=-Math.atan2(x2-x1,y2-y1)};
+const TL=[
+['ক্ল হ্যামার','পেরেক ঠোকা ও তোলা; কাঠমিস্ত্রির কাজ',()=>{handle();box(1.3,.55,.5,I,-.2,1.3,0);bar(.4,1.4,1.3,.8,.22,I)}],
+['বল-পিন হ্যামার','ধাতু পিটিয়ে আকার দেওয়া, ছোট কাজ',()=>{handle();box(1.3,.5,.5,I,-.2,1.3,0);mesh(new T.SphereGeometry(.34,24,16),I,.65,1.3,0)}],
+['ভারী হাতুড়ি','ইট, পাথর বা কংক্রিট ভাঙা',()=>{handle();box(2.2,.9,.9,K,0,1.4,0)}],
+['ম্যালেট','কাঠ বা রাবারের মাথা; দাগ না ফেলে আঘাত',()=>{handle();const m=cyl(.65,1.8,0x78350f,0,1.4,0);m.rotation.set(0,0,Math.PI/2)}],
+['রেঞ্চ','নাট-বল্টু খোলা ও লাগানো',()=>{bar(0,-2,0,.9,.5,I);box(1.3,.5,.3,I,0,1,0);bar(-.5,1,-.5,2,.35,I);bar(.5,1,.5,1.7,.35,I)}],
+['প্লায়ার্স','শক্ত করে ধরা, তার বাঁকানো ও কাটা',()=>{bar(-1,-2,.25,.5,.35,Rd);bar(1,-2,-.25,.5,.35,Rd,.3);bar(.2,.4,-.25,2,.25,I);bar(-.2,.4,.25,2,.25,I,.3);cyl(.2,.8,K,0,.45,.15)}],
+['ফ্ল্যাট স্ক্রু ড্রাইভার','এক খাঁজের স্ক্রু',()=>{bar(0,-2,0,0,.7,Rd);bar(0,0,0,2,.18,I);box(.4,.35,.08,I,0,2.1,0)}],
+['ফিলিপস স্ক্রু ড্রাইভার','যোগ চিহ্নের স্ক্রু; ইলেকট্রনিক্স',()=>{bar(0,-2,0,0,.7,Y);bar(0,0,0,2,.18,I);box(.4,.4,.08,I,0,2,0);box(.08,.4,.4,I,0,2,0)}],
+['করাত (হ্যান্ড স)','কাঠ কাটা',()=>{box(3.6,1,.08,I,-.5,0,0);for(let i=0;i<18;i++)mesh(new T.ConeGeometry(.1,.2,4),I,-2.2+i*.2,-.58,0).rotation.z=Math.PI;box(1,1.4,.35,W,1.7,.1,0)}],
+['হ্যাকস','ধাতু কাটা',()=>{bar(-2,-.6,2,-.6,.08,I);bar(-2,-.6,-2,.7,.2,K);bar(2,-.6,2,.7,.2,K);bar(-2,.7,2,.7,.2,K);bar(2,.2,2.8,-.8,.45,Rd)}],
+['বাটালি (চিজেল)','কাঠ খোদাই ও নকশা',()=>{bar(0,-2,0,0,.6,W);bar(0,0,0,1.6,.3,I);box(.55,.5,.12,I,0,1.8,0)}],
+['ক্রিম্পিং টুল','চাপ দিয়ে তারের মাথায় কানেক্টর লাগানো',()=>{bar(-1.1,-2,-.3,.4,.35,Y);bar(1.1,-2,.3,.4,.35,Y);box(1.3,1.3,.35,K,0,.9,0);box(.45,.35,.4,0x111827,0,1,0)}],
+['কুঠার','গাছ কাটা, কাঠ চেরা',()=>{handle();box(1,.8,.45,K,.2,1,0);box(.5,1.2,.15,I,.9,1,0)}],
+['পাওয়ার ড্রিল','দেয়াল, কাঠ বা ধাতুতে ফুটো করা',()=>{box(2,1,.8,0x2563eb,0,.5,0);bar(.4,.2,.9,-1.7,.55,K);bar(-1,.5,-1.5,.5,.6,K);bar(-1.5,.5,-2.8,.5,.14,I)}],
+['ইলেকট্রিক প্লেন (রেন্দা)','কাঠের তল মসৃণ করা',()=>{box(3.4,.3,1,I,0,-.5,0);box(2.6,.8,.9,0x0f766e,-.1,.05,0);bar(-1,.45,-.4,1.1,.25,K);bar(-.4,1.1,.6,1.1,.25,K);bar(.6,1.1,1,.45,.25,K)}]];
+M.tools=()=>{ctl.innerHTML=sel('x','যন্ত্র বাছুন',TL.map(t=>t[0]));
+ return()=>{const t=TL[+$('#x').value];out.textContent='ব্যবহার: '+t[1];if(R){G.clear();G.scale.setScalar(1.45);t[2]()}}};
+const QS=[
+['লিভারের বাম পাশে ২ মিটার দূরে ৯ কেজি। ডানে ৩ মিটার দূরে কত কেজি দিলে ভারসাম্য থাকবে?',['৪ কেজি','৬ কেজি','৯ কেজি','১২ কেজি'],1,'৯×২ = ৩×ক, তাই ক = ৬'],
+['৮০ কেজি ওজন ৪টি ভারবাহী রশিতে ঝুলছে। কত বল লাগবে (ঘর্ষণ বাদে)?',['১০ কেজি-বল','২০ কেজি-বল','৪০ কেজি-বল','৮০ কেজি-বল'],1,'৮০÷৪ = ২০'],
+['সারিতে পরস্পর লাগানো ৫টি গিয়ারের প্রথমটি ঘড়ির কাঁটার দিকে ঘুরলে পঞ্চমটি কোন দিকে ঘুরবে?',['ঘড়ির কাঁটার দিকে','উল্টো দিকে','ঘুরবে না','বলা যায় না'],0,'বিজোড় নম্বরের গিয়ার একই দিকে ঘোরে'],
+['১২ দাঁতের গিয়ার ৩০ rpm-এ ঘুরে ৩৬ দাঁতের গিয়ারকে ঘোরালে বড়টির গতি কত?',['৯০ rpm','৩০ rpm','১০ rpm','১৫ rpm'],2,'৩০×১২÷৩৬ = ১০'],
+['আড়াআড়ি বেল্টে যুক্ত দুটি চাকা কীভাবে ঘোরে?',['একই দিকে','বিপরীত দিকে','একটি স্থির থাকে','ঘোরে না'],1,'ক্রস বেল্ট ঘোরার দিক উল্টে দেয়'],
+['একই দুটি স্প্রিং সিরিজে থাকলে একই বলে মোট সংকোচন একটির তুলনায় কত?',['অর্ধেক','সমান','দ্বিগুণ','চারগুণ'],2,'প্রতিটি স্প্রিংই পুরো বল পায়'],
+['নরম তলে দাগ না ফেলে আঘাত করতে কোনটি ভালো?',['ম্যালেট','কুঠার','হ্যাকস','রেঞ্চ'],0,'ম্যালেটের মাথা কাঠ বা রাবারের']];
+M.quiz=()=>{let i=0,sc=0,done=false;
+ const draw=()=>{if(i===QS.length){ctl.innerHTML=`<b>স্কোর: ${bn(sc)} / ${bn(QS.length)}</b><button class="opt" id="again">আবার দিন</button>`;out.textContent='';$('#again').onclick=()=>{i=sc=0;draw()};return}
+  const q=QS[i];done=false;out.textContent='';ctl.innerHTML=`<p><b>${bn(i+1)}. ${q[0]}</b></p>`+q[1].map((o,j)=>`<button class="opt" data-o="${j}">${o}</button>`).join('');
+  ctl.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=+b.dataset.o===q[2];sc+=ok;out.innerHTML=(ok?'✅ সঠিক। ':'❌ সঠিক উত্তর: '+q[1][q[2]]+'। ')+q[3]+'<button class="opt" id="next">পরের প্রশ্ন →</button>';$('#next').onclick=()=>{i++;draw()}})};
+ return()=>{if(!ctl.querySelector('.opt'))draw()}};
+function show(m){if(G)G.scale.setScalar(1);cv.hidden=m==='quiz';ctl.oninput=null;if(R){if(G)S.remove(G);G=new T.Group();S.add(G)}tick=()=>{};const u=M[m]();ctl.oninput=u;u();
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>show(b.dataset.m));
+
+show('lever');
+if(R){cv.onpointerdown=e=>{last=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>last=null;
+cv.onpointermove=e=>{if(last!==null){ry+=(e.clientX-last)*.01;last=e.clientX}};
+let t0=0;(function loop(t){const w=cv.clientWidth||1,h=cv.clientHeight,dt=Math.min(.05,(t-t0)/1000||0);t0=t;
+ if(w>1&&cv.width!==Math.floor(w*R.getPixelRatio())){R.setSize(w,h,false);C.aspect=w/h;C.position.z=Math.max(13,17/C.aspect);C.updateProjectionMatrix()}
+ G.rotation.y=ry;tick(dt);R.render(S,C);requestAnimationFrame(loop)})(0)}
+</script></body></html>
