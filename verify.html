@@ -1,8 +1,50 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>সনদ যাচাই</title>
-<style>body{font-family:system-ui,sans-serif;text-align:center;background:#eef7f0;color:#14235c;padding:24px}#t{font-size:72px}a{display:inline-block;margin-top:24px;padding:14px 28px;background:#14235c;color:#fff;border-radius:8px;text-decoration:none}</style>
-<div id="t">⏳</div><h1 id="h">যাচাই হচ্ছে…</h1><div id="d"></div><a href="./">আপনিও শুরু করুন</a>
-<script>var id=new URLSearchParams(location.search).get('id')||'';function $(i){return document.getElementById(i)}
-function show(i,h){$('t').textContent=i;$('h').textContent=h}
-fetch('https://script.google.com/macros/s/AKfycbyzjJd_Rxgk_djtQooisdEUpWjUXCbQnQPYgbeLGvp_Thg1nPkjMVkWvPYq6n9zczAO/exec?s=1&id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(j){
-if(j.s!=='yes')return show(j.s==='wait'?'⏳':'❌',j.s==='wait'?'এখনো অনুমোদন হয়নি':'এই সনদ পাওয়া যায়নি');show('✅','সনদটি অনুমোদিত');
-[j.d.name,j.d.title,j.d.period,'গড় নম্বর: '+j.d.avg,'পরীক্ষা: '+j.d.exams,'সনদ নং: '+id].forEach(function(x){var p=document.createElement('p');p.textContent=x;$('d').appendChild(p)})}).catch(function(){show('⚠️','যাচাই করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')})</script>
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BCS Pulse সনদ যাচাই</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:#eef1f8;color:#14235c;text-align:center;padding:16px}
+main{max-width:460px;margin:0 auto;background:#fffdf7;border:6px solid #14235c;outline:2px solid #e99a00;outline-offset:-12px;border-radius:14px;padding:30px 22px}
+.logo{font-size:32px;font-weight:800}.logo span{color:#e99a00}
+form{display:flex;flex-direction:column;gap:8px;margin:20px 0}input,select,button{font:inherit;padding:13px;border-radius:10px;border:1.5px solid #c8cfe0;width:100%;text-align:center}
+button{background:#14235c;color:#fff;border:0;font-weight:700}
+#seal{width:96px;height:96px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff;background:#16a34a;box-shadow:0 0 0 6px #bbf7d0;animation:pop .5s}
+#seal.w{background:#d97706;box-shadow:0 0 0 6px #fde68a}#seal.x{background:#dc2626;box-shadow:0 0 0 6px #fecaca}
+@keyframes pop{from{transform:scale(.3);opacity:0}}@media(prefers-reduced-motion:reduce){#seal{animation:none}}
+h1{font-size:22px}.name{font-size:26px;font-weight:800;color:#5b2a86;margin:8px 0}.badge{display:inline-block;padding:6px 18px;border-radius:30px;font-weight:700;border:2px solid}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.grid div{background:#fff;border:1px solid #e4d9b6;border-radius:10px;padding:10px;overflow-wrap:anywhere}.grid b{display:block;font-size:20px}small{color:#667}
+#dl{display:flex;flex-direction:column;gap:8px;margin-top:16px}[hidden]{display:none!important}
+</style>
+<main>
+<div class="logo">BCS <span>Pulse</span></div><small>সনদ যাচাই</small>
+<form id="f"><input id="q" placeholder="সনদ নম্বর, যেমন BP-20261222-A3B2A0A7" autocomplete="off" autocapitalize="characters" aria-label="সনদ নম্বর"><button>যাচাই করুন</button></form>
+<div id="res" aria-live="polite"></div>
+<div id="dl" hidden><select id="cts" aria-label="ডিজাইন"><option value="c">ক্লাসিক (বর্ডার)</option><option value="m">আধুনিক (সিল ও ঢেউ)</option></select><button type="button" id="png">📥 ছবি ডাউনলোড</button><button type="button" id="pdf">📄 PDF ডাউনলোড</button><p id="m"></p></div>
+</main>
+<script src="./js/qr.js"></script>
+<script src="./js/cert.js"></script>
+<script>
+var cur=null,seq=0;function $(i){return document.getElementById(i)}
+function add(p,tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;p.appendChild(e);return e}
+function state(icon,title,cls){$('res').textContent='';var s=add($('res'),'div',icon,cls);s.id='seal';add($('res'),'h1',title)}
+function check(id){
+ var n=++seq;cur=null;$('dl').hidden=true;$('m').textContent='';state('…','যাচাই হচ্ছে…','w');
+ fetch(bpCert.api+'?s=1&id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(j){
+  if(n!==seq)return;
+  if(j.s==='wait')return state('⏳','এখনো অনুমোদন হয়নি','w');
+  if(j.s!=='yes')return state('✕','এই সনদ পাওয়া যায়নি','x');
+  var d=j.d,R=$('res');d.id=d.id||id;cur=d;state('✔','যাচাইকৃত সনদ');
+  add(R,'div',d.name,'name');add(R,'p',d.title);
+  var a=+String(d.avg).replace(/[০-৯]/g,function(c){return'০১২৩৪৫৬৭৮৯'.indexOf(c)}).replace(/[^\d.]/g,''),L=a>=80?['গোল্ড','#8a6508','#f7df8b']:a>=65?['সিলভার','#4b5a6b','#e3e9f0']:['ব্রোঞ্জ','#8a4a20','#fbe3cf'];
+  var b=add(R,'span','🏅 '+L[0]+' সনদ','badge');b.style.color=b.style.borderColor=L[1];b.style.background=L[2];
+  var g=add(R,'div',null,'grid');[['মোট পরীক্ষা',d.exams],['গড় নম্বর',d.avg],['পাস',d.pass],['সেরা বিষয়',d.best]].forEach(function(x){if(x[1]==null||x[1]==='')return;var c=add(g,'div');add(c,'small',x[0]);add(c,'b',x[1])});
+  add(R,'p',d.period);if(d.issued)add(R,'p','প্রদানের তারিখ: '+d.issued);add(R,'small','সনদ নং: '+d.id);
+  $('dl').hidden=false;
+ }).catch(function(){if(n===seq)state('!','যাচাই করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।','w')})}
+function download(kind){if(!cur)return;$('m').textContent='তৈরি হচ্ছে…';
+ bpCert.draw(cur,window.bpQR?bpQR(bpCert.vlink(cur.id)):null).then(function(r){
+  if(kind==='pdf'){bpCert.pdf(r);$('m').textContent='';return}
+  r.cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=r.name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},4000);$('m').textContent=''})
+ }).catch(function(){$('m').textContent='ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।'})}
+function clean(s){return s.replace(/\s/g,'').toUpperCase()}
+$('f').onsubmit=function(e){e.preventDefault();var id=clean($('q').value);if(id){history.replaceState(null,'','?id='+encodeURIComponent(id));check(id)}};
+$('png').onclick=function(){download('png')};$('pdf').onclick=function(){download('pdf')};
+var first=clean(new URLSearchParams(location.search).get('id')||'');if(first){$('q').value=first;check(first)}
+</script>
