@@ -44,13 +44,22 @@ function shell(R,n,c,a,cx=0,cy=0){for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,q=Ma
 function cloud(n,cx,cy,cz,rx,hy,rz,r,c,sp=0){for(let i=0;i<n;i++){S(cx+(rnd(i+cx)*2-1)*rx+Math.sin(t*1.7+i)*sp,cy+(rnd(i*3+1)*2-1)*hy+Math.cos(t*1.3+i*2)*sp,cz+(rnd(i*7+2)*2-1)*rz,r,c)}}
 function membrane(dash){for(let y=-110;y<=110;y+=22)for(let z=-60;z<=60;z+=24)if(!dash||true)S(0,y,z,dash,YEL,.8)}
 const scenes=[
-['স্তর',"Cell → Tissue → Organ → System। ছোট থেকে বড়।",()=>{const P=[[-130,80],[-50,30],[40,-25],[120,-85]];
- S(P[0][0],P[0][1],0,22,PNK,.9);S(P[0][0],P[0][1],12,8,PUR);
- for(let i=0;i<9;i++)S(P[1][0]+(i%3-1)*20,P[1][1]+(Math.floor(i/3)-1)*20,0,11,PNK);
- S(30,-25,0,30,'#b5523b');S(58,-32,0,22,'#b5523b');
- L([120,-120,0],[120,-90,0],8,ORG);S(132,-80,0,18,ORG);S(115,-55,0,22,PNK);S(130,-62,8,14,'#b5523b');
- for(let i=0;i<3;i++){const k=(t*.5+i/3)%1,s=k*3|0,f=k*3-s;S(P[s][0]+(P[s+1][0]-P[s][0])*f,P[s][1]+(P[s+1][1]-P[s][1])*f,30,4,YEL)}
- ['Cell|কোষ: গঠন ও কাজের একক।','Tissue|একই রকম কোষের দল, নির্দিষ্ট কাজ করে।','Organ|কয়েক রকম টিস্যু মিলে অঙ্গ।','System|কয়েকটি অঙ্গ মিলে জটিল কাজ করে।'].forEach((s,i)=>{const a=s.split('|');T(P[i][0],P[i][1],0,a[0],a[1])})}],
+['স্তর',"পাকস্থলীর উদাহরণ: কোষ → টিস্যু → অঙ্গ → তন্ত্র। নাম চাপলে ধাপটি বড় হবে।",()=>{
+ const P=[[-78,95],[80,95],[80,-80],[-78,-80]];
+ const at=i=>{const[cx,cy]=P[i],k=sel===i?1.3:1;return{S:(x,y,r,c,z=0,a=1)=>S(cx+x*k,cy+y*k,z*k,r*k,c,a),L:(x,y,u,v,w,c,a=1)=>L([cx+x*k,cy+y*k,0],[cx+u*k,cy+v*k,0],w*k,c,a)}};
+ const spin=(o,x,y,len,r)=>{for(let j=-10;j<=10;j++){const u=j/10;o.S(x+u*len,y-u*len*.3,1.5+r*(1-u*u),PNK)}o.S(x,y,r*.5,PUR,r+2)};
+ spin(at(0),0,0,50,15);
+ const q=at(1);[[-30,-32],[30,-38],[-38,-4],[24,-8],[-24,24],[38,20],[0,46]].forEach(([x,y])=>spin(q,x,y,30,8));
+ const o=at(2);o.L(-12,-62,-8,-30,11,SKIN);
+ for(let j=0;j<=24;j++){const u=j/24,v=1-u,x=v*v*v*-8+3*v*v*u*58+3*v*u*u*40+u*u*u*-30,y=v*v*v*-30+3*v*v*u*-35+3*v*u*u*65+u*u*u*28;o.S(x,y,8+22*Math.sin(Math.PI*Math.min(1,u*.9+.08)),'#c2604a')}
+ o.L(-30,28,-52,22,12,SKIN);
+ const y=at(3);y.L(0,-68,0,-30,6,SKIN);
+ [[-30,-24,17],[-14,-28,14],[-42,-18,11]].forEach(([a,b,r])=>y.S(a,b,r,'#8d3b2a'));
+ [[6,-27,9],[18,-19,12],[16,-6,12],[4,0,9]].forEach(([a,b,r])=>y.S(a,b,r+Math.sin(t*4),YEL,8));
+ const w=[[4,0],[-20,8],[20,18],[-20,28],[20,38],[0,46]];w.slice(1).forEach((p,i)=>y.L(w[i][0],w[i][1],p[0],p[1],9,PNK));
+ [[-32,50,-32,4],[-32,4,32,4],[32,4,32,52],[32,52,0,56],[0,56,0,68]].forEach(l=>y.L(...l,10,ORG,.85));
+ [[-18,95,18,95],[80,35,80,5],[18,-80,-18,-80]].forEach(([x,y,u,v])=>{L([x,y,0],[u,v,0],4,GRY);const d=Math.atan2(v-y,u-x);[2.6,-2.6].forEach(e=>L([u,v,0],[u+12*Math.cos(d+e),v+12*Math.sin(d+e),0],4,GRY))});
+ [['কোষ (Cell)','পাকস্থলীর মসৃণ পেশিকোষ: লম্বাটে, দুই মাথা সরু, মাঝে একটি নিউক্লিয়াস।',35],['টিস্যু (Tissue)','অনেক পেশিকোষ মিলে পেশি টিস্যু; সংকুচিত হয়ে খাবার মেশায়।',60],['অঙ্গ (Organ)','পাকস্থলী: পেশি, আবরণী ও অন্যান্য টিস্যু মিলে তৈরি অঙ্গ।',-62],['তন্ত্র (System)','পরিপাকতন্ত্র: খাদ্যনালি, পাকস্থলী (হলুদ), যকৃৎ, ক্ষুদ্রান্ত্র ও বৃহদন্ত্র।',-85]].forEach(([n,d,dy],i)=>T(P[i][0],P[i][1]+dy,0,n,d))}],
 ['Cell',"কোষ হলো জীবের গঠন ও কাজের একক।",()=>{shell(125,230,BLUE,.35);
  S(0,0,0,45,PUR,.85);S(12,-8,30,14,'#6d28d9');
  const M=(x,y,z)=>{for(let i=-2;i<=2;i++)S(x+i*9,y+Math.sin(i*2+t*3)*4,z,11,ORG)};M(-70,-50,30);M(55,70,-20);
@@ -123,7 +132,7 @@ scenes.push(
 scenes.push(['রক্ত: উপাদান','প্লাজমা ৫৫%, RBC ৪৫%, WBC ও Platelet ১%-এর কম।',()=>{for(let h=0;h<18;h++)for(let i=0;i<12;i++){const a=i*.524+t*.4;S(48*Math.cos(a),120-h*14,48*Math.sin(a),11,h<8?RED:h==8?'#eeeeff':YEL)}T(0,70,48,'RBC ৪৫%','অক্সিজেন বহন করে।',RED);T(0,8,48,'WBC + Platelet <১%','রোগ প্রতিরোধ ও রক্ত জমাট।');T(0,-80,48,'Plasma ৫৫%','পানি, প্রোটিন ও অন্যান্য।',YEL)}],
 ['রক্ত: কণিকা','RBC: আয়ু প্রায় ১২০ দিন; বাড়লে Erythrocytosis, কমলে Anemia। WBC: Neutrophil ৫৫–৭০%, Lymphocyte ২০–৪০%, Monocyte ২–৮%, Eosinophil ১–৪%, Basophil ০.৫–১%; বাড়লে Leukocytosis, কমলে Leucopenia। Platelet: ১–৪ µm, আয়ু ৮–১০ দিন; বাড়লে Thrombocytosis, কমলে Thrombocytopenia। সব কণিকা অস্থিমজ্জায় তৈরি হয়।',()=>{for(let i=0;i<18;i++){const a=i*.349;S(-75+38*Math.cos(a),-45+20*Math.sin(a),30*Math.sin(a),13,RED)}S(-75,-45,0,22,'#a3152b');S(70,-20,0,48,'#d9d4ff',.6);for(let i=0;i<4;i++)S(55+i*11,-30+(i%2)*20,30,15,PUR);for(let i=0;i<9;i++)S(-10+Math.cos(i*.7+t)*22,85+Math.sin(i*.7+t)*14,0,7,ORG);T(-75,-45,0,'RBC','আয়ু প্রায় ১২০ দিন।',RED);T(70,-20,0,'WBC','সংক্রমণের বিরুদ্ধে লড়ে।');T(-10,85,0,'Platelet','আয়ু ৮–১০ দিন।',ORG)}]);
 
-function pick(i){cur=i;t=0;sel=-1;ry=i>=4&&i!=10?.25:.4;$('tabs').value=i;show(scenes[i][0],scenes[i][1]);
+function pick(i){cur=i;t=0;sel=-1;ry=i>=4&&i!=10?.25:.4;$('tabs').value=i;const bl=document.querySelector('a[href*="results?search_query"]');if(bl)bl.href='https://www.youtube.com/results?search_query='+encodeURIComponent('10 Minute School '+scenes[i][0]);show(scenes[i][0],scenes[i][1]);
  const e=$('extra');e.innerHTML='';if(i==4){e.innerHTML='<input type="range" min="0" max="14" aria-label="pH">';e.firstChild.value=ph;e.firstChild.oninput=v=>{ph=+v.target.value;draw()}}
  if(i==5)['Permeable','Semi','Impermeable'].forEach((n,j)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{mem=j;draw()};e.append(b,' ')});draw()}
 [['Anatomy পরিচিতি',['স্তর','Cell','Tissue','অঙ্গ']],['কোষের রসায়ন ও কাজ',['pH','Membrane','Diffusion','Osmosis','ATP']],['নিয়ন্ত্রণ ও প্রতিরক্ষা',['Hormone','Enzyme','Inflammation']],['রক্ত (Blood)',['রক্ত: কাজ','রক্ত: উপাদান','রক্ত: কণিকা','রক্ত: প্লাজমা প্রোটিন','রক্ত: হিমোগ্লোবিন','রক্ত: অ্যানিমিয়া','রক্ত: লিউকেমিয়া','রক্ত: প্রদাহ মধ্যস্থতাকারী']]].forEach(([n,a])=>{const o=document.createElement('optgroup');o.label=n;a.forEach(x=>o.append(new Option(x,scenes.findIndex(s=>s[0]===x))));$('tabs').append(o)});$('tabs').onchange=e=>pick(+e.target.value);$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
