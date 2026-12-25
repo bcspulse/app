@@ -13,9 +13,21 @@ function range(k){var t=iso(new Date());if(k==='c')return[el('ctf').value,el('ct
 function bd(s){return new Date(s+'T12:00:00').toLocaleDateString('bn-BD',{day:'2-digit',month:'long',year:'numeric'})}
 function img(src){return new Promise(function(ok){if(!src)return ok(null);var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
 function reqs(){try{return JSON.parse(localStorage.getItem('ep_certreq'))||[]}catch(x){return[]}}
-function keep(rec){var L=reqs().filter(function(q){return q.id!==rec.id});L.unshift({id:rec.id,title:rec.title,period:rec.period,sub:rec.sub,st:'wait'});try{localStorage.setItem('ep_certreq',JSON.stringify(L.slice(0,20)))}catch(x){}var b=el('ctl');if(b)b.innerHTML=list()}
+function keep(rec){var L=reqs().filter(function(q){return q.id!==rec.id});L.unshift({id:rec.id,title:rec.title,period:rec.period,sub:rec.sub,st:'wait'});try{localStorage.setItem('ep_certreq',JSON.stringify(L))}catch(x){}var b=el('ctl');if(b)b.innerHTML=list()}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-function list(){var L=reqs();if(!L.length)return'';return'<h3>আমার আবেদন</h3>'+L.map(function(q){return'<p>'+track(q.st)+esc(q.title)+'<br><small>'+esc(q.period)+'</small><br><button class="btn" data-get="png" data-id="'+esc(q.id)+'">📥 ছবি</button> <button class="btn" data-get="pdf" data-id="'+esc(q.id)+'">📄 PDF</button> <button class="btn" data-get="share" data-id="'+esc(q.id)+'">📤 শেয়ার</button> <button class="btn" data-rep="'+esc(q.id)+'">📊 বিষয় রিপোর্ট</button></p>'}).join('')}
+function short(p){var M=[['জানু','জানু'],['ফেব','ফেব্রু'],['মার্চ','মার্চ'],['এপ্রি','এপ্রিল'],['মে','মে'],['জুন','জুন'],['জুল','জুলাই'],['আগ','আগস্ট'],['সেপ','সেপ্টে'],['অক্টো','অক্টো'],['নভে','নভে'],['ডিসে','ডিসে']];
+ var now=new Date().getFullYear().toLocaleString('bn-BD',{useGrouping:false});
+ var D=String(p).split(' থেকে ').map(function(s){var x=s.replace(/,/g,'').trim().split(/\s+/);if(x.length!==3)return null;var m=M.filter(function(k){return x[1].indexOf(k[0])===0})[0];return{d:x[0],m:m?m[1]:x[1],y:x[2]}});
+ if(D.indexOf(null)>-1)return p;
+ var a=D[0],b=D[D.length-1],yr=function(o){return o.y===now?'':' '+o.y};
+ if(D.length<2)return a.d+' '+a.m+yr(a);
+ if(a.y!==b.y)return a.d+' '+a.m+' '+a.y+'–'+b.d+' '+b.m+' '+b.y;
+ return(a.m===b.m?a.d:a.d+' '+a.m)+'–'+b.d+' '+b.m+yr(b)}
+function list(){var L=reqs();if(!L.length)return'';
+ var B=[['data-get="png"','📥','ছবি'],['data-get="pdf"','📄','PDF'],['data-get="share"','📤','শেয়ার'],['data-rep','📊','রিপোর্ট'],['data-del','🗑','মুছুন']];
+ return'<h3>আমার আবেদন ('+L.length.toLocaleString('bn-BD')+')</h3><small>'+B.map(function(x){return x[1]+' '+x[2]}).join(' · ')+'</small>'+L.map(function(q){
+  var kind=String(q.title).replace('অগ্রগতি সনদ','').trim();
+  return'<div style="display:flex;align-items:center;gap:4px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.25)"><span style="flex:1;min-width:0;font-size:13px">'+(q.st==='yes'?'✅':q.st==='no'?'❌':'⏳')+' '+(kind?esc(kind)+' ':'')+esc(short(q.period))+'</span>'+B.map(function(x){return'<button type="button" aria-label="'+x[2]+'" title="'+x[2]+'" '+(x[0]==='data-rep'||x[0]==='data-del'?x[0]+'="'+esc(q.id)+'"':x[0]+' data-id="'+esc(q.id)+'"')+' style="flex:none;width:34px;height:36px;padding:0;border:0;border-radius:10px;background:#dbe4ff;font-size:18px">'+x[1]+'</button>'}).join('')+'</div>'}).join('')}
 function timed(p){return Promise.race([p,new Promise(function(ok,no){setTimeout(no,15000)})])}
 function make(){
  var k=el('ctk').value,r=range(k),msg=el('ctm');
@@ -169,6 +181,9 @@ function report(id){var q=reqs().filter(function(q){return q.id===id})[0],m=el('
  L.forEach(function(x,i){var y=140+i*70,w=Math.max(0,Math.min(100,x[1]));g.fillStyle='#14235c';g.font='22px sans-serif';g.fillText(x[0],40,y+28,280);g.fillStyle=w>=80?'#16a34a':w>=65?'#e99a00':'#dc2626';g.fillRect(340,y,w*5.2,38);g.fillStyle='#14235c';g.fillText(bn(x[1])+'%',350+w*5.2,y+28)});
  g.fillText('সবুজ: সবল, কমলা: মাঝারি, লাল: দুর্বল',40,cv.height-12);rpDl({cv:cv,name:'report-'+id+'.png',title:'বিষয় রিপোর্ট'})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rep]');if(b)report(b.getAttribute('data-rep'))});
+function del(id){var go=function(){var L=reqs().filter(function(q){return q.id!==id});try{localStorage.setItem('ep_certreq',JSON.stringify(L))}catch(x){return}var b=el('ctl');if(b)b.innerHTML=list()},msg='এই সনদ তালিকা থেকে মুছবেন?';
+ if(typeof window.cfm==='function')cfm(msg,go,'হ্যাঁ, মুছুন');else if(confirm(msg))go()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-del]');if(b)del(b.getAttribute('data-del'))});
 document.addEventListener('change',function(e){if(/^ct/.test(e.target.id))preview()});
 new MutationObserver(function(){var b=el('ctpv');if(b&&!b.dataset.on){b.dataset.on=1;preview();sync()}}).observe(document.body,{childList:true,subtree:true});
 setTimeout(sync,2000);
