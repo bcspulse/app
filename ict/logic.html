@@ -397,4 +397,4 @@ sim('2 টু 4 Decoder',['A','B'],([a,b])=>[0,1,2,3].map(i=>`D${i}=${+(i==a*2+b
 sim('4 টু 2 Encoder (Priority)',['D0','D1','D2','D3'],v=>{const i=v.lastIndexOf(1);return i<0?'কোনো ইনপুট অন নেই':`A = ${i>>1}, B = ${i&1}`}).show();
 window.solveK=solveK}
 </script>
-</body></html>
+<script>{const d=document.createElement('div');d.innerHTML=`<a href="gate.html" style="display:block;margin:10px 0;padding:12px 14px;border:2px solid #2563eb;border-radius:12px;color:inherit;text-decoration:none;font-weight:600">⭐ গেট ক্লিয়ার করুন<br><small style="font-weight:400">চার ধাপে ৭টি গেট</small></a><a href="flip.html" style="display:block;margin:10px 0;padding:12px 14px;border:2px solid #2563eb;border-radius:12px;color:inherit;text-decoration:none;font-weight:600">⭐ Flip-flop<br><small style="font-weight:400">SR, D, JK, T</small></a>`;const p=document.getElementById('prog');p?p.after(d):document.querySelector('main').prepend(d)}</script></body></html>
