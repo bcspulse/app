@@ -3,7 +3,7 @@ var K='bcsp',D={};try{D=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 D.cut=D.cut||80;D.ca=D.ca||[];D.bn=D.bn||0;
 function sv(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 var $=function(i){return document.getElementById(i)},o=$('bpo'),T='calc',R=[1,3,7,14];
-var WT=[['বাংলা|bangla',35,'Bangla'],['ইংরেজি|english',35,'English'],['বাংলাদেশ|bangladesh|bd ',30,'Bangladesh Affairs'],['আন্তর্জাতিক|international',20,'International Affairs'],['ভূগোল|geo|environment|পরিবেশ',10,'Geography & Env'],['বিজ্ঞান|science',15,'General Science'],['ict|computer|কম্পিউটার|তথ্য',10,'Computer & ICT'],['গণিত|math',15,'Math'],['মানসিক|mental|reasoning',15,'Mental Ability'],['নৈতিক|ethic|সুশাসন|good',15,'Ethics & Governance']];
+var WT=[['বাংলা|bangla',30,'Bangla'],['ইংরেজি|english',30,'English'],['বাংলাদেশ|bangladesh|bd ',25,'Bangladesh Affairs'],['আন্তর্জাতিক|international',25,'International Affairs'],['ভূগোল|geo|environment|পরিবেশ',10,'Geography & Env'],['বিজ্ঞান|science',15,'General Science'],['ict|computer|কম্পিউটার|তথ্য',15,'Computer & ICT'],['গণিত|math',20,'Math'],['মানসিক|mental|reasoning',15,'Mental Ability'],['নৈতিক|ethic|সুশাসন|good',15,'Ethics & Governance']];
 function bnw(r){var m='০১২৩৪৫৬৭৮৯',w=document.createTreeWalker(r,4),n,a=[];while(n=w.nextNode())if(/[0-9]/.test(n.nodeValue)&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName))a.push(n);a.forEach(function(x){x.nodeValue=x.nodeValue.replace(/[0-9]/g,function(d){return m[d]})})}
 var _r=window.render;if(_r)window.render=function(){_r.apply(this,arguments);if(D.bn)bnw(document.body)};
 function td(){return new Date().toISOString().slice(0,10)}
