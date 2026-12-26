@@ -1,0 +1,23 @@
+<!doctype html><html lang="bn"><head><script src="tala.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BCS যাত্রাপথ</title>
+<style>body{font:16px sans-serif;margin:0 auto;max-width:600px;padding:14px;background:#f8fafc;color:#111}a{color:#1d4ed8}.c{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0}svg{width:100%;height:auto}circle{cursor:pointer}small{color:#555}button,summary{font-size:15px;padding:6px 0;cursor:pointer}
+@media(prefers-color-scheme:dark){body{background:#0f172a;color:#eee}.c{background:#1e293b;border-color:#334155}small{color:#aaa}a{color:#93c5fd}}</style></head><body>
+<a href="index.html">← অ্যাপে ফিরুন</a><h2>BCS যাত্রাপথ</h2><div id="st"></div><progress id="pr" max="64" style="width:100%"></progress><div class="c"><svg id="map"></svg></div><div id="card"></div>
+<script src="journey-data.js"></script><script>
+var PER=20,X=[];try{X=JSON.parse(localStorage.getItem('exams')||'[]')}catch(e){}
+var ok=X.reduce(function(s,e){return s+(+e[4]||0)},0),at=Math.min(63,Math.floor(ok/PER));
+var bn=function(n){return String(n).replace(/\d/g,function(d){return'০১২৩৪৫৬৭৮৯'[d]})},$=function(i){return document.getElementById(i)};
+$('pr').value=at+1;$('st').textContent='খোলা জেলা '+bn(at+1)+'/৬৪ · সঠিক উত্তর '+bn(ok)+(at<63?' · পরের জেলায় যেতে আর '+bn((at+1)*PER-ok)+'টি':' · যাত্রা সম্পূর্ণ!');
+var P=JD.map(function(d){return[(d.x-88)*90,(26.8-d.y)*100]}),NS='http://www.w3.org/2000/svg',svg=$('map');
+svg.setAttribute('viewBox','-12 -12 450 610');
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+el('polyline',{points:P.join(' '),fill:'none',stroke:'#94a3b8','stroke-width':2,'stroke-dasharray':'5 5'});
+el('polyline',{points:P.slice(0,at+1).join(' '),fill:'none',stroke:'#16a34a','stroke-width':3});
+JD.forEach(function(d,i){var c=el('circle',{cx:P[i][0],cy:P[i][1],r:i===at?12:8,fill:i<at?'#16a34a':i===at?'#f59e0b':'#94a3b8'});c.onclick=function(){open_(i);$('card').scrollIntoView({behavior:'smooth'})}});
+function add(p,t,s){var e=document.createElement(t);if(s)e.textContent=s;p.appendChild(e);return e}
+function open_(i){var d=JD[i],c=$('card');c.innerHTML='';var b=add(c,'div');b.className='c';
+ add(b,'h3',bn(i+1)+'. '+d.n);add(b,'small',d.v+' বিভাগ');
+ if(i>at){add(b,'p','🔒 এই জেলায় পৌঁছালে তথ্য খুলবে।');return}
+ d.i.forEach(function(x){var p=add(b,'p');add(p,'small',x[0]+' · ');add(p,'span',x[1])});
+ d.q.forEach(function(x){var t=add(b,'details');add(t,'summary',x[0]);add(t,'p','উত্তর: '+x[1])})}
+open_(at);
+</script></body></html>
