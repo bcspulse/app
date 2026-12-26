@@ -23,7 +23,7 @@ function open_(i){var d=JD[i],c=$('card');c.innerHTML='';var b=add(c,'div');b.cl
  d.i.forEach(function(x){var p=add(b,'p');add(p,'small',x[0]+' · ');add(p,'span',x[1])});
  cardQuiz(b,d.n,d.q,JD.map(function(z){return z.n}));
  d.q.forEach(function(x){var t=add(b,'details');add(t,'summary',x[0]);add(t,'p','উত্তর: '+x[1])})}
-JD.forEach(function(d,i){add($('sel'),'option',(i>at?'🔒 ':'')+bn(i+1)+'. '+d.n).value=i});
+JD.forEach(function(d,i){add($('sel'),'option',(i>at?'🔒 ':'')+cardDone(d.n)+bn(i+1)+'. '+d.n).value=i});
 $('sel').value=at;$('sel').onchange=function(){open_(+this.value)};
 open_(at);
 </script></body></html>

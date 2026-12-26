@@ -39,7 +39,7 @@ function open_(i){var c=C[i],box=$('card');box.innerHTML='';var b=add(box,'div')
  var P=[];WD.s.forEach(function(s){if(s[0].indexOf('MCQ')===0)s[1].forEach(function(t){var k=t.lastIndexOf(' → ');if(k>0&&re.test(N(t)))P.push([t.slice(0,k),t.slice(k+3)])})});
  cardQuiz(b,c.n,P,WD.c.map(function(z){return z[0]}));
  if(!any)add(b,'p','ম্যাপে এই দেশ নিয়ে আর কোনো তথ্য মেলেনি।')}
-C.forEach(function(c,i){var o=add($('sel'),'option',(i>at?'🔒 ':'')+bn(i+1)+'. '+c.n);o.value=i});
+C.forEach(function(c,i){var o=add($('sel'),'option',(i>at?'🔒 ':'')+cardDone(c.n)+bn(i+1)+'. '+c.n);o.value=i});
 $('sel').value=at;$('sel').onchange=function(){open_(+this.value)};
 list($('all'),'দেশ ও রাজধানী',WD.c.map(function(c){return c[0]+' — '+c[1]}));
 WD.s.forEach(function(s){list($('all'),s[0],s[1])});
