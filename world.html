@@ -1,0 +1,45 @@
+<!doctype html><html lang="bn"><head><script src="tala.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>পৃথিবী যাত্রা</title>
+<style>body{font:16px sans-serif;margin:0 auto;max-width:600px;padding:14px;background:#f8fafc;color:#111}a{color:#1d4ed8}.c{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0}svg,progress{width:100%}svg{height:auto}summary{padding:8px 0;font-weight:700}li{margin:6px 0}button,select{font-size:15px;padding:8px;max-width:100%}
+@media(prefers-color-scheme:dark){body{background:#0f172a;color:#eee}.c{background:#1e293b;border-color:#334155}a{color:#93c5fd}}</style></head><body>
+<a href="index.html">← অ্যাপ</a> · <a href="journey.html">🇧🇩 বাংলাদেশ যাত্রা</a>
+<h2>🌍 পৃথিবী যাত্রা</h2><p>ঢাকা থেকে শুরু, বিশ্ব ঘুরে আবার ঢাকায়।</p><div id="st"></div><progress id="pr" max="197"></progress><div class="c"><svg id="map" viewBox="0 0 360 180"></svg></div>
+<select id="sel"></select><div id="card"></div><h3>সব তথ্য (সবসময় খোলা)</h3><div id="all"></div>
+<script src="world-data.js"></script><script>
+var PER=10,X=[];try{X=JSON.parse(localStorage.getItem('exams')||'[]')}catch(e){}
+var ok=X.reduce(function(s,e){return s+(+e[4]||0)},0);
+var bn=function(n){return String(n).replace(/\d/g,function(d){return'০১২৩৪৫৬৭৮৯'[d]})},$=function(i){return document.getElementById(i)},N=function(s){return s.normalize('NFC')};
+// এশিয়া → ইউরোপ → আফ্রিকা → আমেরিকা → ওশেনিয়া
+var C=WD.c.map(function(c){var p=c[2]||[0,0],x=p[0],y=p[1],g;
+ if((x>110&&y<0&&x!==0&&(y<-10||x>130))||x<-150||(x>130&&y<22))g=4;else if(x<-30)g=3;else if(x>60||(x>34&&y>11)||(x>26&&y>29&&y<43))g=0;else if(y>35)g=1;else g=2;
+ if(c[0]==='ইরিত্রিয়া'||c[0]==='জিবুতি')g=2;
+ return{n:c[0],cap:c[1],p:c[2],g:g}}).sort(function(a,b){return a.g-b.g});
+var s0=0;try{s0=Math.max(0,C.findIndex(function(c){return c.n===localStorage.getItem('startW')}))}catch(e){}
+C=C.slice(s0).concat(C.slice(0,s0));
+var at=Math.min(C.length-1,Math.floor(ok/PER));
+$('pr').max=C.length;$('pr').value=at+1;
+$('st').textContent='খোলা দেশ '+bn(at+1)+'/'+bn(C.length)+' · সঠিক উত্তর '+bn(ok)+(at<C.length-1?' · পরের দেশে যেতে আর '+bn((at+1)*PER-ok)+'টি':' · সব দেশ খোলা!');
+function add(p,t,s){var e=document.createElement(t);if(s)e.textContent=s;p.appendChild(e);return e}
+var NS='http://www.w3.org/2000/svg',svg=$('map');
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function xy(p){return[p[0]+180,90-p[1]]}
+var D=xy([90.4,23.8]),R=[D].concat(C.map(function(c){return xy(c.p)}),[D]);
+el('polyline',{points:R.join(' '),fill:'none',stroke:'#94a3b8','stroke-width':.5,'stroke-dasharray':'2 2'});
+el('polyline',{points:R.slice(0,at+2).join(' '),fill:'none',stroke:'#16a34a','stroke-width':.8});
+C.forEach(function(c,i){if(!c.p)return;var q=xy(c.p),d=el('circle',{cx:q[0],cy:q[1],r:i===at?3.5:1.8,fill:i<at?'#16a34a':i===at?'#f59e0b':'#94a3b8'});d.onclick=function(){$('sel').value=i;open_(i)}});
+function list(p,title,rows){var d=add(p,'details');add(d,'summary',title+' ('+bn(rows.length)+')');var done=false;
+ d.ontoggle=function(){if(!d.open||done)return;done=true;var o=add(d,'ol');rows.forEach(function(r){add(o,'li',r)})}}
+var L='\u0980-\u09FF';
+function open_(i){var c=C[i],box=$('card');box.innerHTML='';var b=add(box,'div');b.className='c';
+ add(b,'h3',bn(i+1)+'. '+c.n);
+ var sb=add(b,'button','🚩 এখান থেকে শুরু');sb.onclick=function(){if(confirm(c.n+' থেকে যাত্রা শুরু করবেন?')){try{localStorage.setItem('startW',c.n)}catch(e){}location.reload()}};
+ if(i>at){add(b,'p','🔒 এই দেশে পৌঁছালে তথ্য খুলবে।');return}
+ add(b,'p','রাজধানী: '+c.cap);
+ var nm=N(c.n.split(' (')[0]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('(^|[^'+L+'])'+nm+'(ে?র|ে|তে|য়)?($|[^'+L+'])'),any=false;
+ WD.s.forEach(function(s){var r=s[1].filter(function(t){return re.test(N(t))});if(r.length){any=true;list(b,s[0],r)}});
+ if(!any)add(b,'p','ম্যাপে এই দেশ নিয়ে আর কোনো তথ্য মেলেনি।')}
+C.forEach(function(c,i){var o=add($('sel'),'option',(i>at?'🔒 ':'')+bn(i+1)+'. '+c.n);o.value=i});
+$('sel').value=at;$('sel').onchange=function(){open_(+this.value)};
+list($('all'),'দেশ ও রাজধানী',WD.c.map(function(c){return c[0]+' — '+c[1]}));
+WD.s.forEach(function(s){list($('all'),s[0],s[1])});
+open_(at);
+</script></body></html>
