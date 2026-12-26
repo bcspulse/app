@@ -25,7 +25,7 @@ function xy(p){return[p[0]+180,90-p[1]]}
 var D=xy([90.4,23.8]),R=[D].concat(C.map(function(c){return xy(c.p)}),[D]);
 el('polyline',{points:R.join(' '),fill:'none',stroke:'#94a3b8','stroke-width':.5,'stroke-dasharray':'2 2'});
 el('polyline',{points:R.slice(0,at+2).join(' '),fill:'none',stroke:'#16a34a','stroke-width':.8});
-C.forEach(function(c,i){if(!c.p)return;var q=xy(c.p),d=el('circle',{cx:q[0],cy:q[1],r:i===at?3.5:1.8,fill:i<at?'#16a34a':i===at?'#f59e0b':'#94a3b8'});d.onclick=function(){$('sel').value=i;open_(i)}});
+C.forEach(function(c,i){if(!c.p)return;var q=xy(c.p),d=el('circle',{cx:q[0],cy:q[1],r:i===at?3.5:1.8,fill:i<at?'#16a34a':i===at?'#f59e0b':'#94a3b8'});if(c.cap!=='—'&&c.cap.indexOf('বিতর্কিত অঞ্চল')<0)d.setAttribute('data-n',c.n);d.onclick=function(){$('sel').value=i;open_(i)}});
 function list(p,title,rows){var d=add(p,'details');add(d,'summary',title+' ('+bn(rows.length)+')');var done=false;
  d.ontoggle=function(){if(!d.open||done)return;done=true;var o=add(d,'ol');rows.forEach(function(r){add(o,'li',r)})}}
 var L='\u0980-\u09FF';
@@ -37,7 +37,9 @@ function open_(i){var c=C[i],box=$('card');box.innerHTML='';var b=add(box,'div')
  var nm=N(c.n.split(' (')[0]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('(^|[^'+L+'])'+nm+'(ে?র|ে|তে|য়)?($|[^'+L+'])'),any=false;
  WD.s.forEach(function(s){var r=s[1].filter(function(t){return re.test(N(t))});if(r.length){any=true;list(b,s[0],r)}});
  var P=[];WD.s.forEach(function(s){if(s[0].indexOf('MCQ')===0)s[1].forEach(function(t){var k=t.lastIndexOf(' → ');if(k>0&&re.test(N(t)))P.push([t.slice(0,k),t.slice(k+3)])})});
- cardQuiz(b,c.n,P,WD.c.map(function(z){return z[0]}));
+ var K=function(x){return String(x).replace(/\s*\([^)]*\)/g,'')},pool=WD.c.map(function(z){return z[0]});
+  if(!P.length&&c.cap!=='—'&&c.cap.indexOf('বিতর্কিত অঞ্চল')<0){P=[[c.n+(/ইসরাইল|ফিলিস্তিন/.test(c.n)?'-এর ঘোষিত রাজধানী কী?':'-এর রাজধানী কী?'),K(c.cap)]];pool=C.filter(function(z){return z.cap!=='—'&&z.cap.indexOf('বিতর্কিত অঞ্চল')<0}).map(function(z){return K(z.cap)})}
+  cardQuiz(b,c.n,P,pool);
  if(!any)add(b,'p','ম্যাপে এই দেশ নিয়ে আর কোনো তথ্য মেলেনি।')}
 C.forEach(function(c,i){var o=add($('sel'),'option',(i>at?'🔒 ':'')+cardDone(c.n)+bn(i+1)+'. '+c.n);o.value=i});
 $('sel').value=at;$('sel').onchange=function(){open_(+this.value)};

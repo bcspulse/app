@@ -14,7 +14,7 @@ svg.setAttribute('viewBox','-12 -12 450 610');
 function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
 el('polyline',{points:P.join(' '),fill:'none',stroke:'#94a3b8','stroke-width':2,'stroke-dasharray':'5 5'});
 el('polyline',{points:P.slice(0,at+1).join(' '),fill:'none',stroke:'#16a34a','stroke-width':3});
-JD.forEach(function(d,i){var c=el('circle',{cx:P[i][0],cy:P[i][1],r:i===at?12:8,fill:i<at?'#16a34a':i===at?'#f59e0b':'#94a3b8'});c.onclick=function(){open_(i);$('card').scrollIntoView({behavior:'smooth'})}});
+JD.forEach(function(d,i){var c=el('circle',{cx:P[i][0],cy:P[i][1],r:i===at?12:8,fill:i<at?'#16a34a':i===at?'#f59e0b':'#94a3b8'});c.setAttribute('data-n',d.n);c.onclick=function(){open_(i);$('card').scrollIntoView({behavior:'smooth'})}});
 function add(p,t,s){var e=document.createElement(t);if(s)e.textContent=s;p.appendChild(e);return e}
 function open_(i){var d=JD[i],c=$('card');c.innerHTML='';var b=add(c,'div');b.className='c';
  add(b,'h3',bn(i+1)+'. '+d.n);add(b,'small',d.v+' বিভাগ');
