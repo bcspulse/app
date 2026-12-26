@@ -1,0 +1,65 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>আমার চাকরির খাতা</title>
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#14235c;--line:#c5cee8;--gold:#f2c14e;--soft:#5b678f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1530;--card:#19214a;--ink:#eef1ff;--line:#35407a;--soft:#aab4de;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#14235c;color:#fff;padding:14px;border-bottom:5px solid var(--gold)}h1{margin:0;font-size:22px}
+main{max-width:720px;margin:auto;padding:12px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:42px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}nav button.on{background:var(--ink);color:var(--bg)}
+details{background:var(--card);border-left:5px solid var(--line);margin:8px 0;padding:10px 12px}
+details.soon{border-color:var(--gold)}details.late{border-color:#d64545}
+summary{cursor:pointer;font-weight:700}small{display:block;color:var(--soft);font-weight:400}
+label{display:block;margin-top:8px;font-size:14px;color:var(--soft)}label>*{width:100%}a{color:inherit;overflow-wrap:anywhere}
+</style></head><body><header><h1>আমার চাকরির খাতা</h1><div id="sum"></div></header><main><p style="margin:0 0 10px"><a href="index.html">← অ্যাপে ফিরুন</a></p><nav id="nav"></nav><div id="view"></div></main>
+<script>
+const D={"jobs": [], "forms": [{"g": "মালিকের ড্যাশবোর্ড", "u": "", "f": [["মালিকের পাসওয়ার্ড", ""], ["সনদ ও নোটিশের পাসওয়ার্ড", ""]]}, {"g": "অ্যাপে আমার লগইন", "u": "", "f": [["ইমেইল", ""], ["পাসওয়ার্ড", ""], ["PIN", ""]]}, {"g": "ব্যাকএন্ড: লগইন", "u": "", "f": [["প্রজেক্টের নাম", ""], ["Google অ্যাকাউন্ট", ""]]}, {"g": "ব্যাকএন্ড: সনদ ও নোটিশ", "u": "", "f": [["প্রজেক্টের নাম", ""], ["Google অ্যাকাউন্ট", ""]]}, {"g": "Google", "u": "", "f": [["ইমেইল", ""], ["পাসওয়ার্ড", ""], ["রিকভারি ইমেইল / নম্বর", ""], ["Backup codes", ""]]}, {"g": "GitHub", "u": "", "f": [["ইউজারনেম", ""], ["পাসওয়ার্ড", ""], ["Recovery codes", ""]]}, {"g": "ব্যাকআপ", "u": "", "f": [["Drive ফোল্ডার", ""]]}, {"g": "সনদ যাচাই", "u": "", "f": [["লেখার তারিখ", ""]]}, {"g": "অতিরিক্ত 1", "u": "", "f": [["ইউজার / ইমেইল", ""], ["পাসওয়ার্ড", ""], ["রিকভারি / নোট", ""]]}, {"g": "অতিরিক্ত 2", "u": "", "f": [["ইউজার / ইমেইল", ""], ["পাসওয়ার্ড", ""], ["রিকভারি / নোট", ""]]}, {"g": "অতিরিক্ত 3", "u": "", "f": [["ইউজার / ইমেইল", ""], ["পাসওয়ার্ড", ""], ["রিকভারি / নোট", ""]]}, {"g": "অতিরিক্ত 4", "u": "", "f": [["ইউজার / ইমেইল", ""], ["পাসওয়ার্ড", ""], ["রিকভারি / নোট", ""]]}, {"g": "অতিরিক্ত 5", "u": "", "f": [["ইউজার / ইমেইল", ""], ["পাসওয়ার্ড", ""], ["রিকভারি / নোট", ""]]}]};
+const F={H:'আবেদনের অবস্থা',D:'যেদিন আবেদন করেছি',E:'আবেদনের শেষ তারিখ',F:'পরীক্ষার তারিখ',I:'ইউজার আইডি',J:'পাসওয়ার্ড',K:'লিংক',L:'লিংকের অবস্থা',M:'বিজ্ঞপ্তির তারিখ',N:'আবেদন শুরু',O:'পদসংখ্যা',P:'বেতন স্কেল ও গ্রেড',Q:'বয়সসীমা',R:'শিক্ষাগত যোগ্যতা ও অভিজ্ঞতা',S:'আবেদন ফি',T:'SMS কোড',G:'নোট'};
+const ST=['','আবেদন করেছি','ফি দিয়েছি','প্রবেশপত্র নিয়েছি','পরীক্ষা দিয়েছি'];
+const KEY='chakri-khata';let S={v:{},jobs:0,links:1},ok=true,tab=4,show=false,q='';
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){ok=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}summary()};
+const get=(k,d='')=>k in S.v?S.v[k]:d;
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+function field(name,k,d,type){
+ const i=el(type=='select'?'select':'input');
+ if(type=='select')ST.forEach(o=>i.append(el('option',{value:o,textContent:o||'বাছাই করুন'})));else i.type=type||'text';
+ i.value=get(k,d);i.oninput=()=>{S.v[k]=i.value;save()};return el('label',{},name,i)}
+const days=d=>d?Math.round((new Date(d+'T00:00')-new Date().setHours(0,0,0,0))/864e5):NaN;
+const count=()=>D.jobs.length+S.jobs;
+function summary(){let a=0,s=0;for(let n=0;n<count();n++){const j=D.jobs[n]||{};if(get(n+'H'))a++;const x=days(get(n+'E',j.E));if(x>=0&&x<=7&&!get(n+'H'))s++}
+ document.getElementById('sum').textContent=`মোট ${count()}টি, আবেদন করেছি ${a}টি, ৭ দিনে শেষ হবে ${s}টি`+(ok?'':'। সতর্কতা: এখানে লেখা সেভ হচ্ছে না')}
+function job(n){const j=D.jobs[n]||{},d=el('details'),h=el('summary');
+ const head=()=>{const x=days(get(n+'E',j.E));h.replaceChildren(`${n+1}. ${get(n+'B',j.B)||'নতুন চাকরি'}`,el('small',{textContent:[get(n+'C',j.C),get(n+'H'),x<0?'সময় শেষ':x<=7?x+' দিন বাকি':''].filter(Boolean).join(' | ')}));d.className=get(n+'H')?'':x<0?'late':x<=7?'soon':''};
+ d.append(h,field('প্রতিষ্ঠান',n+'B',j.B),field('পদ',n+'C',j.C));
+ for(const c in F){const t=c=='H'?'select':c=='J'?(show?'text':'password'):'DEFMN'.includes(c)?'date':'text';d.append(field(F[c],n+c,c=='H'?'':j[c],t))}
+ const u=get(n+'K',j.K);if(u)d.append(el('a',{href:/^https?:/.test(u)?u:'https://'+u,target:'_blank',rel:'noopener',textContent:'সাইট খুলুন'}));
+ d.onchange=head;head();return d}
+function glance(v){const box=el('div'),i=el('input',{type:'search',value:q,placeholder:'প্রতিষ্ঠান, পদ বা অবস্থা লিখে খুঁজুন'});i.style.width='100%';
+ const list=()=>{box.replaceChildren();const rows=[];for(let n=0;n<count();n++){const j=D.jobs[n]||{},g=c=>get(n+c,j[c]||'');
+   const r={n,b:g('B')||'নতুন চাকরি',c:g('C'),h:get(n+'H'),e:g('E'),f:g('F')};r.x=days(r.e);
+   if([r.b,r.c,r.h||'আবেদন বাকি',g('G')].join(' ').toLowerCase().includes(q.trim().toLowerCase()))rows.push(r)}
+  const rank=r=>r.x>=0?r.x:r.x<0?2e6:1e6;rows.sort((a,b)=>rank(a)-rank(b));
+  box.append(el('p',{textContent:rows.length?`${rows.length}টি চাকরি। বিস্তারিত দেখতে চাপুন।`:count()?'কোনো চাকরি মেলেনি। অন্য শব্দ লিখে দেখুন।':'এখনো কোনো চাকরি নেই। "চাকরি" ট্যাবে গিয়ে যোগ করুন।'}));
+  const dt=d=>d?d.split('-').reverse().join('/'):'নেই';
+  rows.forEach(r=>{const d=el('details',{className:r.h?'':r.x<0?'late':r.x<=7?'soon':''},el('summary',{},`${r.b}: ${r.c}`,el('small',{textContent:`${r.h||'আবেদন বাকি'} | শেষ: ${dt(r.e)} | পরীক্ষা: ${dt(r.f)}`})));
+   d.firstChild.onclick=ev=>{ev.preventDefault();tab=0;draw();const t=document.querySelectorAll('#view details')[r.n];t.open=true;t.scrollIntoView()};box.append(d)})};
+ i.oninput=()=>{q=i.value;list()};v.append(i,box);list()}
+function draw(){const v=document.getElementById('view');v.replaceChildren();
+ [...document.getElementById('nav').children].forEach((b,i)=>b.className=[4,0,1,2,3][i]==tab?'on':'');
+ const add=(t,f)=>el('button',{textContent:t,onclick:()=>{f();save();draw()}});
+ const eye=el('button',{textContent:show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখুন',onclick:()=>{show=!show;draw()}});
+ if(tab==4)glance(v);
+ if(tab<3)v.append(eye);
+ if(tab==0){for(let n=0;n<count();n++)v.append(job(n));v.append(add('আরেকটি চাকরি যোগ করুন',()=>S.jobs++))}
+ if(tab==1)D.forms.forEach((g,a)=>{const d=el('details',{},el('summary',{textContent:g.g}));if(g.u)d.append(el('a',{href:g.u,target:'_blank',rel:'noopener',textContent:g.u}));else d.append(field('বিষয়','g'+a,''),field('লিংক','u'+a,''));
+  g.f.forEach((f,b)=>d.append(field(f[0],`f${a}.${b}`,f[1],/পাসওয়ার্ড|PIN|codes/i.test(f[0])&&!show?'password':'text')));v.append(d)});
+ if(tab==2){for(let n=0;n<S.links;n++){const d=el('details',{open:n==S.links-1},el('summary',{textContent:get('l'+n+'n')||'নতুন লিংক '+(n+1)}));
+   [['n','নাম'],['l','লিংক'],['u','ইউজার / ইমেইল'],['p','পাসওয়ার্ড'],['m','নোট']].forEach(([k,t])=>d.append(field(t,'l'+n+k,'',k=='p'&&!show?'password':'text')));v.append(d)}
+  v.append(add('আরেকটি লিংক যোগ করুন',()=>S.links++))}
+ if(tab==3){const f=el('input',{type:'file',accept:'.json'});f.onchange=async()=>{try{const x=JSON.parse(await f.files[0].text());if(!x.v)throw 0;S=x;Object.keys(S.v).forEach(k=>{const n=parseInt(k);if(n>=0)S.jobs=Math.max(S.jobs,n+1-D.jobs.length)});save();tab=0;draw()}catch(e){v.append(el('p',{textContent:'এই ফাইলটি ব্যাকআপ ফাইল নয়।'}))}};
+  v.append(el('p',{textContent:'মাঝে মাঝে ব্যাকআপ নামিয়ে রাখুন। ব্যাকআপে আপনার লেখা পাসওয়ার্ডও থাকে।'}),el('button',{textContent:'ব্যাকআপ নামান',onclick:()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:'chakri-backup.json'}).click()}),el('label',{},'ব্যাকআপ ফিরিয়ে আনুন',f))}
+}
+['এক নজরে','চাকরি','পাসওয়ার্ড','নতুন লিংক','ব্যাকআপ'].forEach((t,i)=>document.getElementById('nav').append(el('button',{textContent:t,onclick:()=>{tab=[4,0,1,2,3][i];draw()}})));
+draw();summary();
+</script></body></html>
