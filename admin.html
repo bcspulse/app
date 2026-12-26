@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>মালিকের ড্যাশবোর্ড</title>
+<style>body{font:16px sans-serif;margin:16px}input,button{font-size:16px;padding:10px;margin:3px}div.u{border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0}</style>
+<h3>মালিকের ড্যাশবোর্ড</h3><input id="p" type="password" placeholder="মালিকের পাসওয়ার্ড"><button id="go">দেখুন</button><p id="m"></p><div id="list"></div>
+<script>
+var URL_='https://script.google.com/macros/s/AKfycbzTSkwFOuuTPN-xpbdIb8bgmg3fQtYy3uk_1L6-USREW1iLhJ_8-baKeyBaqVy9VOlGCw/exec';
+var $=function(i){return document.getElementById(i)};
+function call(act,e){$('m').textContent='অপেক্ষা করুন…';
+ fetch(URL_,{method:'POST',body:JSON.stringify({a:'admin',p:$('p').value,do:act,e:e})}).then(function(r){return r.json()}).then(function(j){
+  $('list').innerHTML='';
+  if(j.s!=='yes'){$('m').textContent=j.s==='slow'?'১৫ মিনিট পরে চেষ্টা করুন।':'পাসওয়ার্ড ভুল।';return}
+  $('m').textContent='মোট '+j.users.length+' জন';
+  j.users.forEach(function(u){var d=document.createElement('div');d.className='u';
+   d.innerText=u.n+'\n'+u.e+'\nঅবস্থা: '+({yes:'চালু',off:'বন্ধ',wait:'অপেক্ষায়'}[u.st]||u.st)+'\nশেষ ব্যাকআপ: '+(u.b||'নেই')+'\n';
+   [['yes','অনুমোদন'],['off','বন্ধ'],['reset','পাসওয়ার্ড রিসেট']].forEach(function(a){var b=document.createElement('button');b.textContent=a[1];
+    b.onclick=function(){if(confirm(a[1]+': '+u.e+'?'))call(a[0],u.e)};d.appendChild(b)});
+   $('list').appendChild(d)});
+ }).catch(function(){$('m').textContent='সংযোগ হয়নি।'})}
+$('go').onclick=function(){call()};
+</script>
