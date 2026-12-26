@@ -2,7 +2,7 @@
 <style>body{font:16px sans-serif;margin:0 auto;max-width:600px;padding:14px;background:#f8fafc;color:#111}a{color:#1d4ed8}.c{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0}svg{width:100%;height:auto}circle{cursor:pointer}small{color:#555}button,summary{font-size:15px;padding:6px 0;cursor:pointer}
 @media(prefers-color-scheme:dark){body{background:#0f172a;color:#eee}.c{background:#1e293b;border-color:#334155}small{color:#aaa}a{color:#93c5fd}}</style></head><body>
 <a href="index.html">← অ্যাপে ফিরুন</a> · <a href="world.html">🌍 পৃথিবী যাত্রা</a><h2>BCS যাত্রাপথ</h2><div id="st"></div><progress id="pr" max="64" style="width:100%"></progress><div class="c"><svg id="map"></svg></div><select id="sel" style="font-size:15px;padding:8px"></select><div id="card"></div>
-<script src="journey-data.js"></script><script>
+<script src="journey-data.js"></script><script src="map/mcq-data.js"></script><script src="cardquiz.js"></script><script>
 var s0=0;try{s0=Math.max(0,JD.findIndex(function(d){return d.n===localStorage.getItem('startBD')}))}catch(e){}
 JD=JD.slice(s0).concat(JD.slice(0,s0));
 var PER=20,X=[];try{X=JSON.parse(localStorage.getItem('exams')||'[]')}catch(e){}
@@ -21,6 +21,7 @@ function open_(i){var d=JD[i],c=$('card');c.innerHTML='';var b=add(c,'div');b.cl
  add(b,'br');var sb=add(b,'button','🚩 এখান থেকে শুরু');sb.onclick=function(){if(confirm(d.n+' থেকে যাত্রা শুরু করবেন?')){try{localStorage.setItem('startBD',d.n)}catch(e){}location.reload()}};
  if(i>at){add(b,'p','🔒 এই জেলায় পৌঁছালে তথ্য খুলবে।');return}
  d.i.forEach(function(x){var p=add(b,'p');add(p,'small',x[0]+' · ');add(p,'span',x[1])});
+ cardQuiz(b,d.n,d.q,JD.map(function(z){return z.n}));
  d.q.forEach(function(x){var t=add(b,'details');add(t,'summary',x[0]);add(t,'p','উত্তর: '+x[1])})}
 JD.forEach(function(d,i){add($('sel'),'option',(i>at?'🔒 ':'')+bn(i+1)+'. '+d.n).value=i});
 $('sel').value=at;$('sel').onchange=function(){open_(+this.value)};

@@ -4,7 +4,7 @@
 <a href="index.html">← অ্যাপ</a> · <a href="journey.html">🇧🇩 বাংলাদেশ যাত্রা</a>
 <h2>🌍 পৃথিবী যাত্রা</h2><p>ঢাকা থেকে শুরু, বিশ্ব ঘুরে আবার ঢাকায়।</p><div id="st"></div><progress id="pr" max="197"></progress><div class="c"><svg id="map" viewBox="0 0 360 180"></svg></div>
 <select id="sel"></select><div id="card"></div><h3>সব তথ্য (সবসময় খোলা)</h3><div id="all"></div>
-<script src="world-data.js"></script><script>
+<script src="world-data.js"></script><script src="map/mcq-data.js"></script><script src="cardquiz.js"></script><script>
 var PER=10,X=[];try{X=JSON.parse(localStorage.getItem('exams')||'[]')}catch(e){}
 var ok=X.reduce(function(s,e){return s+(+e[4]||0)},0);
 var bn=function(n){return String(n).replace(/\d/g,function(d){return'০১২৩৪৫৬৭৮৯'[d]})},$=function(i){return document.getElementById(i)},N=function(s){return s.normalize('NFC')};
@@ -36,6 +36,8 @@ function open_(i){var c=C[i],box=$('card');box.innerHTML='';var b=add(box,'div')
  add(b,'p','রাজধানী: '+c.cap);
  var nm=N(c.n.split(' (')[0]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('(^|[^'+L+'])'+nm+'(ে?র|ে|তে|য়)?($|[^'+L+'])'),any=false;
  WD.s.forEach(function(s){var r=s[1].filter(function(t){return re.test(N(t))});if(r.length){any=true;list(b,s[0],r)}});
+ var P=[];WD.s.forEach(function(s){if(s[0].indexOf('MCQ')===0)s[1].forEach(function(t){var k=t.lastIndexOf(' → ');if(k>0&&re.test(N(t)))P.push([t.slice(0,k),t.slice(k+3)])})});
+ cardQuiz(b,c.n,P,WD.c.map(function(z){return z[0]}));
  if(!any)add(b,'p','ম্যাপে এই দেশ নিয়ে আর কোনো তথ্য মেলেনি।')}
 C.forEach(function(c,i){var o=add($('sel'),'option',(i>at?'🔒 ':'')+bn(i+1)+'. '+c.n);o.value=i});
 $('sel').value=at;$('sel').onchange=function(){open_(+this.value)};
